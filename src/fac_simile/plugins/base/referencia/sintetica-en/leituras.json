@@ -1,0 +1,25 @@
+{
+ "blocos": [
+  {
+   "visao": "THE NEUTRAL PROFILE",
+   "basico": "THE NEUTRAL PROFILE"
+  },
+  {
+   "visao": "The neutral profile reads a page as it is printed. It keeps the vision reading of every block, joins the words broken at the end of a line, and leaves the spelling alone.",
+   "basico": "The neutral profile reads a page as it is printed. It keeps the vision reading of every block, joins the words broken at the end of a line, and leaves the spelling alone."
+  },
+  {
+   "visao": "This page was set for the test bench of the engine, in a common serif type on yellowed paper, so that anyone can run the bench without asking anybody for permission.",
+   "basico": "This page was set for the test bench of the engine, in a common serif type on yellowed paper, so that anyone can run the bench without asking anybody for permission."
+  }
+ ],
+ "apple_vision": [
+  "THE NEUTRAL PROFILE",
+  "The neutral profile reads a page as it is printed. It keeps the vision reading",
+  "of every block, joins the words broken at the end of a line, and leaves the",
+  "spelling alone.",
+  "This page was set for the test bench of the engine, in a common serif type on",
+  "yellowed paper, so that anyone can run the bench without asking anybody",
+  "for permission."
+ ]
+}

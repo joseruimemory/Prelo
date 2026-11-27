@@ -1,0 +1,8 @@
+nome = "pt-1870"
+tipo = "periodo"
+herda = "pt"
+descricao = "Portuguese printed around 1850-1900: the letter-by-letter reading keeps the period spelling, the vision reading the letters; an extra accent is distrusted («fewer accents wins»)."
+
+[leitura]
+# the two MinerU readings are joined word by word
+leituras = ["visao", "basico"]

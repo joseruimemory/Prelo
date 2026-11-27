@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store
+# outputs and workspaces: never in the repository
+banco-resultados/
+sitio/
+saida/
+*.zip
+# books are worked on outside the repository
+livros/

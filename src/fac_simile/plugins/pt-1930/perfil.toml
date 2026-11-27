@@ -1,0 +1,9 @@
+nome = "pt-1930"
+tipo = "periodo"
+herda = "pt"
+descricao = "Portuguese printed under the 1911-1945 spelling: trust the scan on accents; keep êste, sôbre, quási, fàcilmente and the diaeresis (freqüente, caïram)."
+
+[leitura]
+# the vision reading is the base; a second reading is asked only about accents and hyphens: Apple Vision's lines by
+# default (macOS), or MinerU's letter-by-letter reading when the book lists it (``[leituras] usar = ["visao", "basico"]``)
+leituras = ["visao", "apple-vision"]

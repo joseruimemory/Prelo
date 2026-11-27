@@ -1,0 +1,27 @@
+{
+ "blocos": [
+  {
+   "visao": "OS ADUBOS QUÍMICOS",
+   "basico": "OS ADUBOS QUÍMICOS"
+  },
+  {
+   "visao": "O emprégo dos adubos químicos, que o governo tem procurado divulgar, ainda não é geral entre nós. Muitas vêzes o lavrador sòmente conhece o estrume do curral, e ignora que um saco de adubo, cujo peso pouco custa a transportar, pode valer mais do que um carro de mato.",
+   "basico": "O emprêgo dos adubos químicos, que o govêrno tem procurado divulgar, aínda não é geral entre nós. Muitas vêzes o lavrador sòmente conhece o estrume do curral, e ignora que um saco de adubo, cujo pêso pouco custa a transportar, pode valer mais do que um carro de mato."
+  },
+  {
+   "visao": "O preço, que há anos andava por oitenta escudos, desceu agora a sessenta e cinco, e o rendimento das searas paga rápidamente a despesa. Convém, porém, conhecer a terra antes de a adubar, porque cada cultura pede o seu adubo, e o que serve para o trigo nem sempre serve para a vinha.",
+   "basico": "O preço, que há anos andava por oitenta escudos, desceu agora a sessenta e cinco, e o rendimento das searas paga ràpidamente a despesa. Convém, porém, conhecer a terra antes de a adubar, porque cada cultura pede o seu adubo, e o que serve para o trigo nem sempre serve para a vinha."
+  }
+ ],
+ "apple_vision": [
+  "OS ADUBOS QUÍMICOS",
+  "O emprégo dos adubos químicos, que o govêrno tem procurado divulgar, aínda não é",
+  "geral entre nós. Muitas vêzes o lavrador somente conhece o estrume do curral, e ignora",
+  "que um saco de adubo, cujo pêso pouco custa a transportar, pode valer mais do que um",
+  "carro de mato.",
+  "O preço, que há anos andava por oitenta escudos, desceu agora a sessenta e cinco, e o",
+  "rendimento das searas paga rapidamente a despesa. Convém, porém, conhecer a terra",
+  "antes de a adubar, porque cada cultura pede o set adubo, e o que serve para o trigo nem",
+  "sempre serve para a vinha."
+ ]
+}

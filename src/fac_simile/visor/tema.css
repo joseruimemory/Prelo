@@ -1,0 +1,30 @@
+/* The theme of the fac-simile viewer: colours, type, grid, radii, shadows, movement. Change it to dress the
+   viewer in another library's colours. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap");
+:root {
+  --fundo: #EBE9E1;
+  --papel: #F4ECD8;
+  --tinta: #2A2118;
+  --meio: #5F5A4E;
+  --filete: #D3CFC4;
+  --acento: #797334;
+  --acento-escuro: #5C5726;
+  --letra-ler: "Old Standard TT", Georgia, serif;
+  --letra-usar: "Inter", -apple-system, system-ui, sans-serif;
+  --t-12: 12px; --t-14: 14px; --t-16: 16px; --t-20: 20px; --t-24: 24px; --t-32: 32px;
+  --grid-col: 120px;
+  --grid-gutter: 20px;
+  --grid-content: 1100px;
+  --grid-width: 1140px;
+  --altura-padrao: 40px;
+  --cabecalho: 80px;
+  --raio-sm: 4px;
+  --raio-md: 8px;
+  --raio-redondo: 999px;
+  --sombra-painel: 0 6px 22px rgba(0, 0, 0, .18), 0 0 0 1px rgba(42, 33, 24, .08);
+  --sombra-folha: 0 1px 4px rgba(0, 0, 0, .14);
+  --rapido: .12s ease;
+  --suave: .35s ease;
+}
+.grelha { max-width: var(--grid-width); margin: 0 auto; padding: 0 var(--grid-gutter); box-sizing: border-box; }

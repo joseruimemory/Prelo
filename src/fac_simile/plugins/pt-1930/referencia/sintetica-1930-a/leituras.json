@@ -1,0 +1,35 @@
+{
+ "blocos": [
+  {
+   "visao": "A ESCOLHA DO TERRENO",
+   "basico": "A ESCOLHA DO TERRENO"
+  },
+  {
+   "visao": "Êste capítulo trata da escolha do terreno. A fava não exige terras muito ricas, mas dá-se melhor nas que são frescas e fundas, sôbre tudo quando foram bem estrumadas no ano anterior. Quási todas as variedades se semeiam no outono, logo que caïam as primeiras chuvas, e só nas regiões mais frias se deixa a sementeira para o fim do inverno.",
+   "basico": "Êste capítulo trata da escolha do terreno. A fava não exige terras muito ricas, mas dá-se melhor nas que são frescas e fundas, sôbre tudo quando foram bem estrumadas no ano anterior. Quási tôdas as variedades se semeiam no outono, logo que caïam as primeiras chuvas, e só nas regiões mais frias se deixa a sementeira para o fim do inverno."
+  },
+  {
+   "visao": "A terra deve ser lavrada com cuidado e rápidamente gradada, para que fique limpa de ervas. Não é necessário, como muitos supõem, empregar grandes quantidades de adubo: basta, em regra, uma estrumação moderada, que se completa fácilmente com algum superfosfato.",
+   "basico": "A terra deve ser lavrada com cuidado e ràpidamente gradada, para que fique limpa de ervas. Não é necessário, como muitos supõem, empregar grandes quantidades de adubo: basta, em regra, uma estrumação moderada, que se completa facilmente com algum superfosfato."
+  },
+  {
+   "visao": "É frequiente aparecerem nos campos plantas atacadas pelo pulgão negro. O lavrador deve então cortar as pontas dos caules e queimá-las, pois êste insecto não resiste à falta de rebentos novos.",
+   "basico": "É freqüente aparecerem nos campos plantas atacadas pelo pulgão negro. O lavrador deve então cortar as pontas dos caules e queimá-las, pois êste insecto não resiste à falta de rebentos novos."
+  }
+ ],
+ "apple_vision": [
+  "A ESCOLHA DO TERRENO",
+  "Êste capítulo trata da escolha do terreno. A fava não exige terras muito ricas, mas",
+  "dá-se melhor nas que são frescas e fundas, sôbre tudo quando foram bem",
+  "estrumadas no ano anterior. Quási tôdas as variedades se semeiam no outono, logo",
+  "que caïam as primeiras chuvas, e só nas regiões mais frias se deixa a sementeira para",
+  "o fim do inverno.",
+  "A terra deve ser lavrada com cuidado e ràpidamente gradada, para que fique limpa",
+  "de ervas. Não é necessário, como muitos supõem, empregar grandes quantidades de",
+  "adubo: basta, em regra, uma estrumação moderada, que se completa facilmente",
+  "com algum superfosfato.",
+  "É frequente aparecerem nos campos plantas atacadas pelo pulgão negro. O",
+  "lavrador deve então cortar as pontas dos caules e queimá-las, pois éste insecto não",
+  "resiste à falta de rebentos novos."
+ ]
+}

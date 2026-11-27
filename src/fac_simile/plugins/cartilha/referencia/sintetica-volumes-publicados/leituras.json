@@ -1,0 +1,52 @@
+{
+ "blocos": [
+  {
+   "visao": "CARTILHAS DO LAVRADOR VOLUMES PUBLICADOS",
+   "basico": "CARTILHAS DO LAVRADOR VOLUMESPUBLICADOS"
+  },
+  {
+   "visao": "1 - Os Estrumes - Seu valor e emprêgo.",
+   "basico": "1 - Os Estrumes - Seu valor e emprêgo."
+  },
+  {
+   "visao": "2 – Como se compra um cavalo.",
+   "basico": "2 - Como se compra um cavalo."
+  },
+  {
+   "visao": "3 – Criação económica do porco na pequena propriedade.",
+   "basico": "3 - Criação económica do porco na pequena propriedade."
+  },
+  {
+   "visao": "4 — Como se fabrica o queijo.",
+   "basico": "4– Como se fabrica o queijo."
+  },
+  {
+   "visao": "6 – Doenças das plantas e meios de as combater.",
+   "basico": "6 - Doenças das plantas e meios de as combater."
+  },
+  {
+   "visao": "7 – Afolhamentos e rotação das culturas.",
+   "basico": "7 – Afolhamentos e rotação das culturas."
+  },
+  {
+   "visao": "12 - Estrumeiras.",
+   "basico": "12-Estrumeiras."
+  },
+  {
+   "visao": "13 – Os adubos – Razões do seu emprêgo.",
+   "basico": "13 – Os adubos – Razões do seu emprêgo."
+  }
+ ],
+ "apple_vision": [
+  "CARTILHAS DO LAVRADOR",
+  "VOLUMES PUBLICADOS",
+  "1 - Os Estrumes - Seu valor e emprêgo.",
+  "2 - Como se compra um cavalo.",
+  "3 - Criação económica do porco na pequena propriedade.",
+  "4 - Como se fabrica o queijo.",
+  "6 - Doenças das plantas e meios de as combater.",
+  "7 - Afolhamentos e rotação das culturas.",
+  "12 - Estrumeiras.",
+  "13 - Os adubos - Razões do seu emprègo."
+ ]
+}

@@ -1,0 +1,43 @@
+# Forms of the 1911-1945 Portuguese spelling that the vision model tends to modernise, seen on 1929 and 1938 prints.
+# One per line, lower case. Where two readings of the scan differ only in accents, a form listed here wins.
+# Drawn from real prints, then tuned on the synthetic pages of the test bench (see docs/bench.md).
+êste
+êstes
+êsse
+êsses
+aquêle
+aquêles
+sôbre
+tôda
+tôdas
+vêzes
+vêz
+quási
+réis
+vénia
+gêsso
+pêso
+govêrno
+agôsto
+sêca
+mêses
+emprêgo
+aínda
+moínha
+fàcilmente
+ràpidamente
+ùnicamente
+incontestàvelmente
+sòmente
+freqüente
+freqüentes
+freqüência
+conseqüência
+caïram
+constituïção
+substituïção
+diminuïção
+enraïzam
+enraïzamento
+raïzame
+pôrto

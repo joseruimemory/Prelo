@@ -1,0 +1,26 @@
+nome = "cartilha"
+tipo = "coleccao"
+herda = "pt-1930"
+descricao = "The Cartilhas do Lavrador (Porto, Enciclopédia da Vida Rural, from 1929): small booklets scanned leaf by leaf, the covers kept whole and in colour, the pages re-imposed to the cover's measure, numbered in a collection whose list of «volumes published» is printed at the back."
+
+[composicao]
+filetes = true
+
+[livro3d]
+primeira = 2            # page 1 is the front cover
+ultima = -1             # and the last one the back cover
+capa = "pagina"         # the covers whole, as scanned, and the pages made to their measure
+paginar = true          # equal margins at the spine: the leaves were cut by hand
+capa_a_cores = true     # the cover's «+» stays in colour
+
+[estante]
+estilo = "caixa-de-arquivo"   # booklets without a spine stand in archive boxes with a paper label
+altura = 19.0
+espessura = 0.5
+cota = "CAR"
+
+[referencia]
+tipo = "livro"
+local = "Porto"
+editor = "Enciclopédia da Vida Rural"
+colecao = "Cartilhas do lavrador"

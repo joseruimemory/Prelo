@@ -1,0 +1,8 @@
+Two regions of the Jornal de Horticultura Pratica, vol. III (Porto, 1872), pages 20 and 57 of the scan, with their
+text transcribed as printed (one paragraph per line): the same pages as two cases of the test bench.
+
+Source: Internet Archive, item jornaldehorticul34lour, digitised from a copy of the New York Botanical Garden
+through the Biodiversity Heritage Library. Public domain (published in 1872).
+
+The README's quick start makes a book of them and its site without MinerU: the text of each page is given in
+texto/ and laid on the scan. On macOS, «prelo ler <book> --leituras apple-vision» reads them with Apple Vision instead.

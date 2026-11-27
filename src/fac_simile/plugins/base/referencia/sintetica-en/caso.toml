@@ -1,0 +1,5 @@
+descricao = "A synthetic page: our own text, set in a serif type on yellowed paper, slightly blurred and noisy (tools/pagina_sintetica.py)."
+fonte = "Made for this repository."
+licenca = "MIT, as the rest of the repository (the text and the image are ours)."
+leitura = "MinerU 4.2.3: vision-language backend (visao) and pipeline backend (basico), block by block; Apple Vision on the image."
+sintetico = true

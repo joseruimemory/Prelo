@@ -1,0 +1,6 @@
+descricao = "A synthetic page: our own text, set in a serif type on yellowed paper, slightly blurred and noisy (tools/pagina_sintetica.py)."
+fonte = "Made for this repository."
+licenca = "MIT, as the rest of the repository (the text and the image are ours)."
+leitura = "MinerU 4.2.3: vision-language backend (visao) and pipeline backend (basico), block by block; Apple Vision on the image."
+sintetico = true
+aviso = "Circular: the period word list (grafia.txt) and the pt-1930 rule were tuned on these two synthetic pages, so their score here says the rule does what it was made to do, not how well it reads a real print. Real public-domain pages of the 1930s should replace them."

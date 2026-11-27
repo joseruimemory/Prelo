@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The icons of the fac-simile viewer: a 20-point grid, 1.5 stroke, round caps, no fill; painted with
+     currentColor. Use: <svg class="icone"><use href="icones.svg#lupa"/></svg> -->
+<defs>
+  <symbol id="lupa" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></g></symbol>
+  <symbol id="ampliar" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></g></symbol>
+  <symbol id="anterior" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 6 10l6 6"/></g></symbol>
+  <symbol id="seguinte" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 6 6-6 6"/></g></symbol>
+  <symbol id="texto" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M4 8.5h12M4 12h12M4 15.5h7"/></g></symbol>
+  <symbol id="livro" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5C8.5 4.3 6 4 3 4.3v11c3-.3 5.5 0 7 1.2 1.5-1.2 4-1.5 7-1.2v-11c-3-.3-5.5 0-7 1.2Z"/><path d="M10 5.5v11"/></g></symbol>
+  <symbol id="procurar" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7M3 10h4M3 14h4"/><circle cx="12.5" cy="12" r="3.5"/><path d="m15 14.5 2.5 2.5"/></g></symbol>
+  <symbol id="nota" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12v8l-4 4H4Z"/><path d="M12 16v-4h4"/><path d="M7 8h6"/></g></symbol>
+  <symbol id="fechar" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 10M15 5 5 15"/></g></symbol>
+  <symbol id="folha" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16C4 9 8.5 4 16 4c0 7.5-5 12-12 12Z"/><path d="M4 16 11 9"/></g></symbol>
+</defs>
+</svg>

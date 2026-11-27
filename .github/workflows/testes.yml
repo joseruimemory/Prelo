@@ -1,0 +1,25 @@
+name: testes
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      # Apple Vision exists only on macOS: here the tests and the bench use the stored readings, and the readers that
+      # need it say so and are left out
+      - run: python -m pytest -q
+      - run: prelo banco --saida /tmp/banco
+      # the README's quick start, without MinerU; GitHub sets CI=true, and Chrome then runs without its sandbox
+      - run: prelo novo livros/exemplo examples/jornal-1872/paginas --titulo "Jornal de Horticultura Pratica, 1872" --plugin jornal --fonte "Internet Archive"
+      - run: prelo ler livros/exemplo --leituras texto --texto examples/jornal-1872/texto
+      - run: prelo gerar livros/exemplo --sitio sitio
+      - run: test -f sitio/livros/jornal-de-horticultura-pratica-1872/fac-simile/p002.html
+      - name: the 3D book, when the runner has Chrome
+        run: |
+          if command -v google-chrome || command -v chromium; then
+            test -f sitio/livros/jornal-de-horticultura-pratica-1872/livro.json && test -f sitio/visor/index.html
+          fi

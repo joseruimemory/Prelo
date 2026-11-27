@@ -1,0 +1,6 @@
+descricao = "A set page, not a scan: the first entries of a list of titles, set in a serif type on yellowed paper, slightly blurred and noisy (tools/pagina_sintetica.py)."
+fonte = "The titles are bibliographic data: numbers 1 to 13 of the list «Volumes a publicar» printed at the back of Cartilhas do Lavrador n.º 44 (Porto, Enciclopédia da Vida Rural, 1932), the same list as the plugin's colecao.json. The heading and the setting are ours; the image was made for this repository."
+licenca = "The image and the setting: MIT, as the rest of the repository. The titles are quoted as bibliographic data."
+leitura = "MinerU 4.2.3: vision-language backend (visao) and pipeline backend (basico), block by block; Apple Vision on the image."
+nota = "Not invented text: a case with invented titles needs a new MinerU reading of a new page, and replaces this one when it is made."
+sintetico = true

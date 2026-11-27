@@ -1,0 +1,116 @@
+nome = "base"
+tipo = "base"
+descricao = "The neutral default: the vision reading as it is, English interface, every hook with its plain answer."
+
+# what is drawn on the text page
+[composicao]
+filetes = true          # look for the printed rules between columns (and in tables) and draw them
+deitadas = true         # look for pages printed sideways (needs Tesseract and OpenCV; without them every page is upright)
+sublinhados = false     # section titles underlined, as some booklets print them
+
+[lingua]
+codigo = "en"
+
+# how the 3D book is bound (a collection plugin says more)
+[livro3d]
+primeira = 1
+ultima = 0              # 0 = the last page; -1 = the one before it
+capa = "pagina"         # «pagina»: the first and last pages are the covers; «pdf:N»: page N of the PDF (0-based)
+paginar = false         # re-impose the pages with equal margins (booklets cut from double leaves)
+colunas = false         # measure the two columns of each page for the magnifier
+tratar_gravuras = true  # the «+» engravings on the page's paper; colour plates and photographs stay as scanned
+capa_a_cores = false    # the cover's own «+» stays as scanned
+
+[estante]
+estilo = "tela"         # the spine on the shelf: tela (cloth with a paper label), pele, nova-iorque, livreto, caixa-de-arquivo
+altura = 24.0           # cm
+espessura = 2.0         # cm
+
+[interface]
+pagina = "Page {n}"
+digitalizacao_da_pagina = "Scan of page {n}"
+digitalizacao = "Scan ({fonte})"
+digitalizacao_sem_fonte = "Scan"
+leitor_mineru = "MinerU"
+leitor_apple_vision = "Apple Vision"
+leitor_texto = "transcription"
+fac_simile_em_texto = "Text facsimile ({leitor})"
+emenda_a_mao = " · Emended by hand: "
+diferencas = "Where the {camada} reading differs from the {leitor} one: {k} places in {n} words"
+anterior = "← page {n}"
+seguinte = "page {n} →"
+volume = "Volume {v}, {ano}"
+pagina_de = " · page {n} of {total}"
+titulo_pagina = "{titulo}, p. {n}"
+e = " and "
+volume_ano = "volume {v} ({ano})"
+volume_so = "volume"
+indice_paginas = "The {total} pages of the PDF as a text facsimile, with the engravings, the rules and the notes. "
+indice_notas = "Outlined in green, the pages with notes."
+lida_pelo_vision = "Read by Apple Vision (the main reader missed it)"
+
+[interface.tipos_de_nota]
+autor = "Editor's note"
+autor_de = "Note by {autor}"
+ciencia = "Scientific note"
+edicao = "Editorial note"
+correccao = "Reading correction"
+ligacao = "In the library"
+
+# the words of the 3D book (visor/index.html), written into livro.json and biblioteca.json as «interface»
+[visor]
+prateleira = "The shelf"
+estante_vazia = "No book on the shelf: make one with “prelo gerar”."
+pesquisar_livro = "Search this book"
+pesquisar_todos = "Search all the books"
+todos = "All"
+todos_titulo = "Search every book on the shelf"
+ler_texto = "Read this page as text"
+pagina_anterior = "Previous page"
+pagina_seguinte = "Next page"
+ir_para_titulo = "Go to a page or to the contents"
+regua = "Reading ruler"
+regua_desnecessaria = "The type is already legible at this size: the reading ruler lights up when the page gets small"
+fechar = "Close"
+ajuda_ampliar = "wheel or pinch to zoom · drag to move · double click: actual size · Esc closes"
+ampliar_gravura = "Enlarge the engraving"
+ver_nota = "See the note"
+capa = "Cover"
+contracapa = "Back cover"
+guardas = "Endpapers"
+pagina_curta = "P. {n}"
+p_n = "p. {n}"
+ir_para = "Go to a page"
+pagina_rotulo = "Page"
+numero_pagina = "Page number"
+ir = "Go"
+indice = "Contents"
+pagina_fora = "That page is not in this book"
+em_leitura = "Reading"
+disponivel = "Available"
+por_catalogar = "Not yet catalogued"
+estado_livro = "In the book"
+cartao_numero = ", no. {v}"
+cartao_volume = ", vol. {v}"
+cartao_paginas = "{n} p."
+a_abrir_indices = "Opening the indexes of all the books…"
+mais_neste_livro = "and {k} more pages in this book"
+mais_paginas = "and {k} more pages"
+paginas_um = "{n} page"
+paginas_varias = "{n} pages"
+livros_um = "{n} book"
+livros_varios = "{n} books"
+resumo_todos = "{paginas} in {livros}"
+nenhum_livro_com = "No book with “{q}”"
+nenhuma_pagina_com = "No page with “{q}”"
+copiar_referencia = "Copy the reference"
+copiar_referencia_titulo = "Copy the reference (NP 405-1, APA or Chicago)"
+copiada = "Copied in {norma}."
+citacao_meses = "Jan. Feb. Mar. Apr. May June July Aug. Sept. Oct. Nov. Dec."
+citacao_em_linha = "[Online]"
+citacao_consulta = "[Accessed {dia} {mes} {ano}]. Available at WWW:<URL:{url}>."
+citacao_vol = "Vol."
+citacao_tomo = "Vol."
+citacao_numero = "No. {n}"
+citacao_editado_por = "Edited by {nomes}"
+citacao_e = " and "

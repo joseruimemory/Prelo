@@ -1,0 +1,21 @@
+nome = "jornal"
+tipo = "coleccao"
+herda = "pt-1870"
+descricao = "A nineteenth-century periodical bound in volumes: two columns with a rule between them, section heads, notes, engravings and colour plates; one PDF may bind two volumes, each starting at its title page («VOLUME IV—1873»)."
+
+[composicao]
+filetes = true
+
+[livro3d]
+# Where the binding and an endpaper are in the scan is each book's own (a book's manifest says, for instance,
+# capa = "pdf:0", guarda = "pdf:3", proporcao = 1.58 for a volume scanned with its binding first): see docs/manifest.md.
+paginar = false         # the pages are the facsimile's own: the periodical was scanned page by page
+colunas = true          # the magnifier follows the two columns
+
+[estante]
+estilo = "nova-iorque"  # a library binding: dark title box between gilt rules
+altura = 24.5
+espessura = 1.7
+
+[referencia]
+tipo = "periodico"

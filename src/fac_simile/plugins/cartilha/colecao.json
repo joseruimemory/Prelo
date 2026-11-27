@@ -1,0 +1,284 @@
+{
+ "colecao": "Cartilhas do Lavrador",
+ "editor": "Enciclopédia da Vida Rural, direcção de Luís Gama, Porto",
+ "fonte": "Bibliographic data: the list «Volumes a publicar» printed at the back of Cartilhas do Lavrador n.º 44 (Porto, Enciclopédia da Vida Rural, 1932), with the numbers 1 to 44 published by then (those marked «Esgotado» out of print) and the titles announced without a number. Numbers published after 1932 are added from the booklets themselves, with a note.",
+ "numeros": [
+  {
+   "numero": "1",
+   "titulo": "Os Estrumes — Seu valor e emprêgo",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "2",
+   "titulo": "Como se compra um cavalo",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "3",
+   "titulo": "Criação económica do porco na pequena propriedade",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "4",
+   "titulo": "Como se fabrica o queijo",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "5",
+   "titulo": "Guia do comprador de gados",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "6",
+   "titulo": "Doenças das plantas e meios de as combater"
+  },
+  {
+   "numero": "7",
+   "titulo": "Afolhamentos e Rotação das Culturas"
+  },
+  {
+   "numero": "8",
+   "titulo": "Adubos Químicos"
+  },
+  {
+   "numero": "9",
+   "titulo": "O A B C da Avicultura",
+   "esgotado_em_1932": true
+  },
+  {
+   "numero": "10",
+   "titulo": "Destruição dos insectos prejudiciais"
+  },
+  {
+   "numero": "11",
+   "titulo": "Os Auxiliares — Meios biológicos de luta contra os insectos"
+  },
+  {
+   "numero": "12",
+   "titulo": "Estrumeiras"
+  },
+  {
+   "numero": "13",
+   "titulo": "Os adubos — Razões do seu emprêgo"
+  },
+  {
+   "numero": "14",
+   "titulo": "As melhores forragens—Serradela"
+  },
+  {
+   "numero": "15 e 16",
+   "titulo": "Os adubos — Condições da sua eficácia"
+  },
+  {
+   "numero": "17",
+   "titulo": "Os adubos azotados"
+  },
+  {
+   "numero": "18 e 19",
+   "titulo": "Cultura do milho"
+  },
+  {
+   "numero": "20",
+   "titulo": "Os adubos potássicos"
+  },
+  {
+   "numero": "21 e 22",
+   "titulo": "As máquinas na cultura do milho"
+  },
+  {
+   "numero": "23",
+   "titulo": "As melhores forragens — Ervilhacas"
+  },
+  {
+   "numero": "24",
+   "titulo": "Os adubos fosfatados"
+  },
+  {
+   "numero": "25",
+   "titulo": "A cal e a fertilidade das terras"
+  },
+  {
+   "numero": "26",
+   "titulo": "Inimigos do milho"
+  },
+  {
+   "numero": "27 e 28",
+   "titulo": "As melhores pereiras—Castas comerciais estrangeiras"
+  },
+  {
+   "numero": "29",
+   "titulo": "Os correctivos calcáreos"
+  },
+  {
+   "numero": "30",
+   "titulo": "Cultura do espargo"
+  },
+  {
+   "numero": "31",
+   "titulo": "Transformação dos adubos químicos no solo"
+  },
+  {
+   "numero": "32",
+   "titulo": "Os adubos compostos e especiais"
+  },
+  {
+   "numero": "33 e 34",
+   "titulo": "Citricultura — Cultura da laranjeira, limoeiro, etc — 1.ª Parte"
+  },
+  {
+   "numero": "35",
+   "titulo": "Limpeza da adega e conservação do material vinário"
+  },
+  {
+   "numero": "36",
+   "titulo": "O ôvo"
+  },
+  {
+   "numero": "37",
+   "titulo": "Aproveitamento dos vinhaços"
+  },
+  {
+   "numero": "38 e 39",
+   "titulo": "Citricultura — Principais variedades de citrus cultivados — 2.ª Parte"
+  },
+  {
+   "numero": "40",
+   "titulo": "A Vindima"
+  },
+  {
+   "numero": "41 e 42",
+   "titulo": "Como se mede um campo"
+  },
+  {
+   "numero": "43",
+   "titulo": "Pedrado da Pereira e da Macieira"
+  },
+  {
+   "numero": "44",
+   "titulo": "Pulgão Lanígero"
+  },
+  {
+   "numero": "87-88",
+   "titulo": "O Morangueiro",
+   "nota": "de 1938, fora da lista de 1932"
+  },
+  {
+   "numero": "90",
+   "titulo": "A Couve-flor",
+   "nota": "de 1938, fora da lista de 1932"
+  }
+ ],
+ "anunciados_sem_numero": [
+  "Alguns parasitas dos animais domésticos",
+  "A análise do terreno pela planta",
+  "Adubação do trigo, milho, centeio, cevada e aveia",
+  "Calendário do lavrador",
+  "Classificação dos terrenos",
+  "Colheita da azeitona",
+  "Colheita dos cereais",
+  "Colheita das forragens—Fenação",
+  "Como se melhoram as terras pelo emprêgo dos correctivos e estrumes",
+  "Como se fabrica o azeite",
+  "Como se rejuvenesce uma oliveira",
+  "Cultura da cevada e aveia",
+  "Cultura da batata",
+  "Cultura do arroz",
+  "Cultura do trigo",
+  "Cultura do centeio",
+  "Cultura do linho",
+  "Alimentação dos coelhos",
+  "Alimentação do gado vacum — Vacas leiteiras, Bois de trabalho e Bois de engorda",
+  "Chocadeiras e criadeiras",
+  "Como se faz a selecção de galinhas",
+  "Criação do ganso",
+  "Criação do perú",
+  "Doenças dos porcos—Como se distinguem e como se curam",
+  "Doenças do gado bovino—Como se distinguem e como se curam",
+  "Doenças do gado ovino e caprino — Como se distinguem e como se curam",
+  "Doenças das galinhas — Como se distinguem e como se curam",
+  "Doenças do cavalo — Como se distinguem e como se curam",
+  "Patos—Produção de carne e ovos",
+  "Farmácia do criador de gado",
+  "Incubação artificial",
+  "Gestação e parto na vaca",
+  "Como se tratam os animais domésticos — Pensos — Pequenas operações",
+  "Higiene e doenças dos coelhos",
+  "Enxertia da Videira",
+  "Esgôto dos terrenos pantanosos",
+  "O A B C da cultura da oliveira",
+  "Raízes forraginosas",
+  "Sementes—Sua escolha e preparação",
+  "Poda da Videira",
+  "As culturas intercalares na vinha",
+  "Vides americanas",
+  "O mildio e o oidio",
+  "Doenças da Vinha",
+  "Insectos que atacam a vinha—Como se combatem",
+  "Poda das árvores ornamentais",
+  "Poda e adubação da oliveira",
+  "Prados permanentes. Prados temporários",
+  "Viveiros",
+  "A pereira",
+  "A macieira",
+  "A amendoeira",
+  "A figueira",
+  "Produção da uva de mesa",
+  "Preceitos gerais para a cultura das árvores de fruto: Solo, Exposição e Clima",
+  "Doenças das Pereiras, Macieiras e Marmeleiros",
+  "Doenças dos Pessegueiros, Damasqueiros e Ameixieiras",
+  "Insectos nocivos às fruteiras—Como se combatem",
+  "Colheita e conservação da fruta",
+  "Secagem da fruta",
+  "Secagem das uvas e dos figos",
+  "Embalagem de frutos",
+  "Preparação dos terrenos para horta",
+  "Adubação das plantas hortenses",
+  "Culturas forçadas",
+  "Couves",
+  "Cenouras, beterrabas hortenses e rabanetes",
+  "Couve-flor",
+  "Cultura da cebola",
+  "O morangueiro",
+  "Cultura do meloeiro",
+  "Plantas meliferas",
+  "Plantas medicinais",
+  "O castanheiro",
+  "A nogueira",
+  "Os carvalhos",
+  "Eucaliptos",
+  "O desbaste e o corte das árvores florestais",
+  "Vinificação racional",
+  "Vinificações anormais",
+  "A conservação racional do vinho",
+  "Lagares, esmagadores e prensas para vinho",
+  "Análise dos mostos e dos vinhos",
+  "Correcção dos mostos e dos vinhos",
+  "Doenças e alterações dos vinhos",
+  "Como se engarrafam vinhos",
+  "Aguardentes",
+  "Como se fabrica a manteiga",
+  "Calendário do apicultor",
+  "O mel",
+  "A cera",
+  "Colmeias móveis",
+  "A amoreira e o bicho da sêda",
+  "O A B C da sericicultura",
+  "Estábulos",
+  "Cavalariças",
+  "Pocilgas",
+  "Ovis",
+  "Galinheiros",
+  "Caris",
+  "Abegoarias",
+  "Silos",
+  "Reprodução das árvores de fruto: Sementeiras, transplantações, plantações de estaca e mergulhia",
+  "Reprodução e multiplicação das árvores de fruto — Enxertia",
+  "Bombas para poços",
+  "Os motores na lavoura",
+  "Charruas e grades",
+  "Semeadores e sachadores",
+  "Debulhadoras, descaroladores, tararas e crivos",
+  "Pequenas máquinas agrícolas",
+  "Como se levanta a planta de um terreno"
+ ]
+}
