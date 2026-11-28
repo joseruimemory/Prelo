@@ -241,11 +241,13 @@ def compor_pagina(p: dict, pg, ctx: Contexto, imagens: Path, mj_dir: Path) -> Pa
                 if not l.strip() and b.get("emenda"):
                     itens.append('<div class="item" style="height:.7em"></div>')
                     continue
-                m = re.match(r"^(.*?)[\s.]*?\s(\d+(?:,\s*\d+)*(?:\s*fr\.)?|\d+:\d+)$", l.strip())
+                # the number of the line: a page, a list of pages, «fr.», «12:30», or a value with the currency sign
+                # between its digits («objectos no valor de.. 511$423», also as MinerU's LaTeX, «12\\$640»)
+                m = re.match(r"^(.*?)[\s.]*?\s([\d.:]*\d\\?\$\d{2,3}|\d+(?:,\s*\d+)*(?:\s*fr\.)?|\d+:\d+)$", l.strip())
                 # the dot leaders go, the dot of an abbreviation stays («Trigo... kilog.»)
                 if m and m.group(1).strip(" ."):
                     itens.append(f'<div class="item"><i>{expoentes(html.escape(sem_guia(l.strip()[:m.start(2)], ctx)))}</i><b></b>'
-                                 f'<em>{html.escape(m.group(2))}</em></div>')
+                                 f'<em>{html.escape(m.group(2).replace(chr(92) + "$", "$"))}</em></div>')
                 elif re.search(r"(\.\s*){2,}$", l):
                     itens.append(f'<div class="item"><i>{expoentes(html.escape(sem_guia(l, ctx)))}</i><b></b></div>')
                 else:

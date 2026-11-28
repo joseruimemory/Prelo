@@ -16,6 +16,7 @@ ordinal_lido_asterisco = { Cast = ".º-" }       # «Cast.*-Branco» is «Cast.�
 ordinais_em_expoente = { a = "ª", o = "º" }     # «2.^{a}» is «2.ª»
 remissao = "V"          # «— V. Milho»: see Milho
 familia = "Fam"         # «— Fam. das Liliaceas»
+sinais_de_ordinal = "°º"        # «2.° corte», «1.º»
 cliticos = ["se", "lhe", "lhes", "o", "a", "os", "as", "me", "te", "nos", "vos", "lo", "la", "los", "las", "no", "na", "nas",
             "ha", "hia", "hão", "ia", "emos", "ei", "ás", "á"]
 fins_de_abreviatura = "bcdfghjkpqtvwy"

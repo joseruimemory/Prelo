@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1 — 2026-11-28
+
+### Fixed
+
+- A block that was only the scanner's watermark («Digitized by Google» at the foot of each page) is dropped whole; it
+  was left on the page as an empty block (invisible, but on nearly every page of a scanned periodical), or with only a
+  sign of the mark's line («•», «-»), which showed. A sign that was not with the mark stays.
+- A contents or price line whose value has the currency sign between its digits («objectos no valor de.. 511$423»,
+  also as MinerU's LaTeX, «12\\$640») keeps the value in the number column, with its dot leaders; it went whole into
+  the name column, without them.
+- The ordinal signs after a number («2.° corte»), used to part a number glued to the next line in a list of values,
+  are the language plugin's (`[leitura] sinais_de_ordinal`: «°º» in `pt`, none in `base`).
+
+### Changed
+
+- `base` says `[livro3d] mancha_gravuras = false` explicitly.
+- `docs/manifest.md` documents `[emendas] coda`, the closing remark a book's emendas share.
+
 ## 0.2.0 — 2026-11-28
 
 The third set of corrections from the generator Prelo was made from, each found by an independent check of real

@@ -21,6 +21,7 @@ ordinal_lido_asterisco = {}   # abbreviations whose ordinal sign is read as «*�
 ordinais_em_expoente = {}     # superscript letters written as signs of their own («^{a}» as «ª»)
 remissao = ""           # the cross-reference abbreviation of a dictionary entry («V.», vide)
 familia = ""            # the abbreviation of «family» that ends an entry in two
+sinais_de_ordinal = ""  # the signs that make a number an ordinal («2.° corte»)
 cliticos = []           # words that follow a hyphen and belong to the word before it («formam-/se»)
 fins_de_abreviatura = ""      # letters a word does not end in: a contents line ending in one keeps its dot
 abreviaturas_de_indice = []   # and the abbreviations that keep it anyway
@@ -51,6 +52,7 @@ primeira = 1
 ultima = 0              # 0 = the last page; -1 = the one before it
 capa = "pagina"         # «pagina»: the first and last pages are the covers; «pdf:N»: page N of the PDF (0-based)
 paginar = false         # re-impose the pages with equal margins (booklets cut from double leaves)
+mancha_gravuras = false # when re-imposing, the text block holds the engravings too (a photograph's light sky has no ink)
 colunas = false         # measure the two columns of each page for the magnifier
 tratar_gravuras = true  # the «+» engravings on the page's paper; colour plates and photographs stay as scanned
 capa_a_cores = false    # the cover's own «+» stays as scanned

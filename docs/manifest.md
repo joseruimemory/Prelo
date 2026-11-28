@@ -70,3 +70,14 @@ The book's own files, beside the manifest: `emendas.json`, `correccoes.tsv`, `it
 periodical); `{"pontos_indice": true}` draws the dot leaders of a contents page as printed, inked dots spaced (or
 the dots' step in em, measured on the paper: `1.15`); `{"titulos_redondos": true}` sets titles and subtitles without
 bold; `{"negrito_entradas": [first, last]}` sets the entries of a dictionary in bold on those pages.
+
+A closing remark that a book's emendas share, said in many of their reasons («(checked against the scan)»), is said
+once, at the end of the caption under the text page, when the manifest gives its shape as a regular expression:
+
+```toml
+[emendas]
+coda = '\s*\((?:checked against the scan|read again by hand)[^()]*\)'
+```
+
+The language plugin says how one change is written in a reason, to join the changes under the same reason
+(`troca`, `separador`: in `pt`, «x» por «y»).

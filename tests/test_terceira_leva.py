@@ -243,6 +243,47 @@ class GuardaPorLingua(unittest.TestCase):
         self.assertEqual(entrada_a_negrito("Coca.— V Ipadú", 2, base, antes), "Coca.— V Ipadú")
 
 
+class Marca(unittest.TestCase):
+    def test_o_bloco_que_era_so_a_marca_sai_inteiro(self):
+        from fac_simile.blocos import sem_marca
+        pe = {"type": "footer", "bbox": [0.65, 0.95, 0.86, 0.98], "content": [{"type": "text", "content": "Digitized by Google"}]}
+        colada = t([0.1, 0.5, 0.9, 0.6], "e este facto. Digitized by Google")
+        vazio = t([0.1, 0.7, 0.9, 0.8], "")
+        sinal = t([0.6, 0.95, 0.9, 0.98], "Digitized by Google •")
+        sinal_do_livro = t([0.1, 0.85, 0.9, 0.9], "•")
+        fora = sem_marca([pe, colada, vazio, sinal, sinal_do_livro])
+        # an empty block of the reading, and a sign that was not with the mark, stay
+        self.assertEqual([texto(b["content"]) for b in fora], ["e este facto.", "", "•"])
+
+
+class Ordinais(unittest.TestCase):
+    def test_o_numero_colado_ao_ordinal_da_linha_seguinte(self):
+        from fac_simile.corridas import em_linhas
+        self.assertEqual(em_linhas("Feno 1002.° corte", "°º"), "Feno 100\n2.° corte")
+        self.assertEqual(em_linhas("Feno 1002.° corte"), "Feno 1002.° corte")      # without the language's signs
+
+
+class IndiceComCifrao(unittest.TestCase):
+    def test_o_valor_com_cifrao_fica_na_coluna_do_numero(self):
+        from fac_simile import livro as _livro
+        from fac_simile.entrada import encadernar
+        from fac_simile.gerar import gerar
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            Image.new("RGB", (600, 840), (240, 232, 214)).save(d / "p1.jpg")
+            encadernar([d / "p1.jpg"], d / "teste.pdf")
+            linhas = ["Do Choupal, objectos no valor de.. 511$423", "estiva a 40 reis .. 12\\$640", "Cevada .... 45", "Trigo ...."]
+            mj = pagina({"type": "index", "bbox": [0.1, 0.1, 0.9, 0.5], "content": [{"type": "text", "content": l} for l in linhas]})
+            (d / "leituras" / "mineru-visao").mkdir(parents=True)
+            (d / "leituras" / "mineru-visao" / "middle_json.json").write_text(json.dumps(mj))
+            _livro.escrever(d, {"id": "teste", "titulo": "Teste", "plugin": "pt-1870", "pdf": "teste.pdf",
+                                "composicao": {"deitadas": False, "filetes": False}})
+            h = (gerar(d, d / "sitio", saidas=("fac-simile",)) / "fac-simile" / "p001.html").read_text(encoding="utf-8")
+            self.assertIn("<i>Do Choupal, objectos no valor de</i><b></b><em>511$423</em>", h)
+            self.assertIn("<i>estiva a 40 reis</i><b></b><em>12$640</em>", h)
+            self.assertIn("<i>Cevada</i><b></b><em>45</em>", h)
+
+
 class Interromper(unittest.TestCase):
     def test_ctrl_c_nao_deixa_o_chrome_vivo(self):
         import signal

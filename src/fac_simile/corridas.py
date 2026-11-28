@@ -46,10 +46,27 @@ def _letras(t: str) -> tuple[str, list[int]]:
     return "".join(t[k].lower() for k in idx), idx
 
 
+def cola(t: str) -> str:
+    """What stayed glued at the end of a sentence, or a number glued to the next word, parted («humidos.Herva»)."""
+    t = re.sub(r"(?<=[a-zà-ÿ][.:;!?])(?=[A-ZÀ-ÝÉ])", " ", t)
+    return descolado(re.sub(r" {2,}", " ", re.sub(r"(?<=\d)(?=[A-ZÀ-Ý][a-zà-ÿ]{2})", " ", t)))
+
+
+def em_linhas(t: str, ordinal: str = "") -> str:
+    """In a list, the number glued to the next line's name ends a line («50Fava»), and, with the language's ordinal
+    signs, the number glued to the next line's ordinal («1002.° corte» is 100 and 2.°)."""
+    t = re.sub(r"(?<=\d)(?=[A-ZÀ-Ý][a-zà-ÿ]{2})", "\n", t)
+    if ordinal:
+        t = re.sub(r"(?:(?<=[\s»]\d\d)|(?<=[\s»]\d\d\d))(?=\d\.\s?[" + "".join(re.escape(c) for c in ordinal) + r"]\s)", "\n", t)
+    return descolado(t)
+
+
 def corrida_em_blocos(col: str, bb: list[float], vlinhas: list[dict], vocab: dict[str, int],
-                      cliticos: list[str] = ()) -> list[tuple]:
+                      cliticos: list[str] = (), ordinal: str = "") -> list[tuple]:
     """The text of one column, with the line breaks and paragraphs of the paper, and the boxes of the paragraphs:
-    ``(text, box)`` per paragraph, ``(text, box, "lista")`` per list of values (one line per item)."""
+    ``(text, box)`` per paragraph, ``(text, box, "lista")`` per list of values (one line per item). ``ordinal``: the
+    signs that follow a number as an ordinal (``[leitura] sinais_de_ordinal``: «2.° corte»), so that a number glued to
+    the next line's ordinal («1002.° corte» is 100 and 2.°) is parted."""
     x0, y0, x1, y1 = bb
     ls = sorted([l for l in vlinhas if l.get("c", 1) >= 0.3 and len(_letras(l["t"])[0]) >= 2], key=lambda l: l["bbox"][1])
     juntas: list[dict] = []                     # the pieces of one line (Vision sometimes breaks it) in one
@@ -168,14 +185,6 @@ def corrida_em_blocos(col: str, bb: list[float], vlinhas: list[dict], vocab: dic
     texto_ += col[ult:]
     partes.append((texto_.strip(), ls[ini:]))
 
-    def cola(t: str) -> str:            # what stayed glued at the end of a sentence, or a number glued to the next word
-        t = re.sub(r"(?<=[a-zà-ÿ][.:;!?])(?=[A-ZÀ-ÝÉ])", " ", t)
-        return descolado(re.sub(r" {2,}", " ", re.sub(r"(?<=\d)(?=[A-ZÀ-Ý][a-zà-ÿ]{2})", " ", t)))
-
-    def em_linhas(t: str) -> str:       # in a list, the number glued to the next line's name ends a line («50Fava»)
-        t = re.sub(r"(?<=\d)(?=[A-ZÀ-Ý][a-zà-ÿ]{2})", "\n", t)
-        return descolado(re.sub(r"(?:(?<=[\s»]\d\d)|(?<=[\s»]\d\d\d))(?=\d\.\s?[°º]\s)", "\n", t))
-
     juntas_: list[tuple] = []           # a paragraph without lines (cuts out of order) joins the one before: nothing is lost
     for t, g in partes:
         if not t:
@@ -196,7 +205,7 @@ def corrida_em_blocos(col: str, bb: list[float], vlinhas: list[dict], vocab: dic
     caixas = [[x0, min(l["bbox"][1] for l in g), x1, max(l["bbox"][3] for l in g)] for t, g, _ in grupos]
     for c, c2 in zip(caixas, caixas[1:]):
         c[3] = min(c[3], c2[1])         # without overlapping
-    return [(em_linhas(t), c, "lista") if e else (cola(t), c) for (t, g, e), c in zip(grupos, caixas)]
+    return [(em_linhas(t, ordinal), c, "lista") if e else (cola(t), c) for (t, g, e), c in zip(grupos, caixas)]
 
 
 def corridas(blocos: list[dict], linhas_de: Callable[[list[float]], list[dict]], ctx: Any) -> list[dict]:
@@ -204,6 +213,7 @@ def corridas(blocos: list[dict], linhas_de: Callable[[list[float]], list[dict]],
     of the page)."""
     fora = []
     cliticos = list(ctx.opcao("leitura.cliticos", []))
+    ordinal = ctx.opcao("leitura.sinais_de_ordinal", "")
     for b in blocos:
         cols = tabela_corrida(b) if b.get("type") == "table" else None
         if not cols:
@@ -213,7 +223,7 @@ def corridas(blocos: list[dict], linhas_de: Callable[[list[float]], list[dict]],
         w = (x1 - x0) / len(cols)
         for j, col in enumerate(cols):
             cb = [x0 + j * w + (0.006 if j else 0), y0, x0 + (j + 1) * w - (0.006 if j + 1 < len(cols) else 0), y1]
-            for t, bb, *lista in corrida_em_blocos(col, cb, linhas_de(cb), ctx.vocab, cliticos):
+            for t, bb, *lista in corrida_em_blocos(col, cb, linhas_de(cb), ctx.vocab, cliticos, ordinal):
                 if lista:
                     fora.append({"type": "index", "bbox": bb, "content": [{"type": "text", "content": l} for l in t.split("\n")],
                                  "corrido": True})

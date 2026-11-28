@@ -97,9 +97,17 @@ def sem_marca(blocos: list[dict]) -> list[dict]:
     # which leaves it as a notice for review
     blocos = [b for b in blocos if b.get("type") == "image" or not CONVERSA.search(texto(b.get("content", "")))
               or re.fullmatch(MARCA_MODELO + r"\s*", texto(b.get("content", "")))]
-    blocos = [dict(b, content=tirar_linhas_de_marca(b["content"])) if b.get("type") != "image" and "content" in b else b
-              for b in blocos]
-    return [b for b in blocos if not e_marca(b)]
+    # a block that was only the watermark («Digitized by Google» at the foot of each page), left empty without it, or with
+    # only a sign of the mark's line («•», «-»), goes whole: it is not the book's
+    fora = []
+    for b in blocos:
+        if b.get("type") != "image" and "content" in b:
+            c = tirar_linhas_de_marca(b["content"])
+            if texto(b["content"]).strip() and texto(c) != texto(b["content"]) and not re.search(r"\w", texto(c)):
+                continue
+            b = dict(b, content=c)
+        fora.append(b)
+    return [b for b in fora if not e_marca(b)]
 
 
 def sem_cabeca_repetida(blocos: list[dict]) -> list[dict]:
