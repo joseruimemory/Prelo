@@ -14,7 +14,17 @@ book does not have, and that is what is looked for here, block by block:
 A block that is surely invented is not shown as the book's text: in its place goes a notice (a ``duvida`` block,
 seen only in review mode), and the page is listed in ``revisao/alucinacoes.json``. A weak sign (English alone: an old
 book may quote Hamlet) shows the block, marked for review (``rever``). A block emended by hand, or marked
-``conferido`` in the emendas (checked on the scan), is never looked at.
+``conferido`` in the emendas (checked on the scan), is never looked at, here nor by the passes that read Apple Vision
+again (the Chinese letters, the cifrão, the tables that are running text).
+
+What depends on the book's language and kind is a setting of the plugin chain (``[guarda]``), all off in ``base`` and
+on in ``pt``: the model's own comments and English mathematics (``comentarios``: in a book in English, «The page is
+torn» or «Rule 1.» are the book's), English text in a book in another language (``ingles``), a whole block in another
+alphabet (``outro_alfabeto``: in a Greek or Russian book it is the book's), and the signs of a demonstration on a
+rule (``demonstracoes``: a mathematics book has them). The model's markers («[Illegible]», «[No text]»,
+``marcadores``) are on in ``base`` too: they are what the reading model writes, whatever the book; a modern edition
+that prints «[illegible]» turns them off. MinerU's own debris (a placeholder «[Figure 1]» for an engraving, a block
+that is only «\\» or «###») is always dropped, silently.
 
 The reasons are written in the book's interface language (``[interface.revisao]`` in the language plugin)."""
 from __future__ import annotations
@@ -51,15 +61,18 @@ GRAVES = {"comentario", "outro_alfabeto", "repeticao", "serie_anos", "varios"}
 NAO_TEXTO = ("image", "traco", "pontos")
 
 
-def suspeita(t: str, ano: int | None = None, outra_lingua: bool = True) -> tuple[str, dict] | None:
+def suspeita(t: str, ano: int | None = None, outra_lingua: bool = True, comentarios: bool = True,
+             outro_alfabeto: bool = True) -> tuple[str, dict] | None:
     """Why the text of a block looks invented by the model, as ``(key, values)`` for the interface's
     ``[interface.revisao]`` table, or None. ``ano``: the book's year (a book of 1804 does not cite 2007);
-    ``outra_lingua``: the book is not in English, so English is suspect. See :func:`grave`."""
+    ``outra_lingua``: the book is not in English, so English is suspect; ``comentarios``: the model's own comments
+    and English mathematics are looked for; ``outro_alfabeto``: a whole block in another alphabet is suspect (the
+    ``[guarda]`` settings). See :func:`grave`."""
     t = html.unescape(t or "")
-    if RECUSA.search(t):
+    if comentarios and RECUSA.search(t):
         return "comentario", {}
     fracos: list[tuple[str, dict]] = []
-    if FRACO_EN.search(t):
+    if comentarios and FRACO_EN.search(t):
         fracos.append(("matematica", {}))
     # the longest run of consecutive years (1998, 1999, 2000…) and where it ends; a real one, in a statistic, ends
     # before the book: only one that runs past it counts (or past the year 2000, in a book without a date)
@@ -83,7 +96,7 @@ def suspeita(t: str, ano: int | None = None, outra_lingua: bool = True) -> tuple
         if n >= 15 and 3 * n >= 0.4 * len(pal):
             return "repeticao", {"k": n}
     letras = re.findall(r"[^\W\d_]", t)
-    if len(letras) >= 20 and len(OUTRO_ALFABETO.findall(t)) >= 0.3 * len(letras):
+    if outro_alfabeto and len(letras) >= 20 and len(OUTRO_ALFABETO.findall(t)) >= 0.3 * len(letras):
         return "outro_alfabeto", {}
     if outra_lingua:
         if len(pal) >= 8:
@@ -120,15 +133,20 @@ def motivo(r: tuple[str, dict], ctx: Any) -> str:
 def sem_repeticao(t: str, minimo: int = 15) -> tuple[str, int]:
     """The model's loop cut: the run of words repeated in a row more than ``minimo`` times stays once, and the rest
     of the text stays («Hyacinthus candicans» a thousand times after the real entries of an index). Returns the text
-    and the number of words taken out. In a table (HTML), cut inside each cell."""
-    if "<" in t and ">" in t:
+    and the number of words taken out. In a table (HTML), cut inside each cell; a «>» or a «<» that is not a tag is
+    text."""
+    if re.search(r"<[^>]+>", t):
         partes = re.split(r"(<[^>]+>)", t)
         tiradas = 0
         for k, p in enumerate(partes):
-            if not p.startswith("<"):
-                partes[k], n = sem_repeticao(p, minimo)
+            if not re.fullmatch(r"<[^>]+>", p):
+                partes[k], n = _sem_repeticao_texto(p, minimo)
                 tiradas += n
         return "".join(partes), tiradas
+    return _sem_repeticao_texto(t, minimo)
+
+
+def _sem_repeticao_texto(t: str, minimo: int) -> tuple[str, int]:
     ws = [(m.start(), m.end(), m.group(0).lower()) for m in re.finditer(r"[^\W\d_]{2,}", t)]
     melhor = None
     for p in range(1, 13):
@@ -193,16 +211,18 @@ def sem_alucinacoes(blocos: list[dict], n: int, ctx: Any) -> list[dict]:
     """The blocks of page ``n`` with what the model invented taken out or marked (see the module)."""
     fora: list[dict] = []
     ano = ctx.ano_da_pagina(n)
-    outra_lingua = ctx.opcao("lingua.codigo", "en") != "en"
+    guarda = lambda k, omissao=False: bool(ctx.opcao(f"guarda.{k}", omissao))  # noqa: E731
+    outra_lingua, comentarios, alfabeto = guarda("ingles"), guarda("comentarios"), guarda("outro_alfabeto")
+    marcadores, demonstracoes = guarda("marcadores", True), guarda("demonstracoes")
     vocab = ctx.vocab
     ui = ctx.texto_ui
     for i, b in enumerate(blocos):
         tipo = b.get("type")
-        livre = tipo not in ("image",) and not b.get("emenda")
+        livre = tipo not in ("image",) and not b.get("emenda") and not b.get("conferido")
         tb = texto(b.get("content", ""))
         if livre and FIGURA.fullmatch(tb):
             continue                    # MinerU's placeholder for an engraving is not the book's text
-        if livre and re.search(MARCA_MODELO, tb):
+        if livre and marcadores and re.search(MARCA_MODELO, tb):
             t0 = " ".join(tb.split())[:200]
             if not re.search(r"\w", re.sub(MARCA_MODELO, "", tb)):
                 # a block that was only the marker stays as a notice, seen only in review mode
@@ -219,7 +239,7 @@ def sem_alucinacoes(blocos: list[dict], n: int, ctx: Any) -> list[dict]:
             continue                    # MinerU's «### ###» on a blank page
         # the textbook formula the model invented on a rule, an ornament, the show-through or a hand mark («∴ m = 3/2»,
         # «(1) ∵ AD = BD = 1», «② = ①»): the signs of a demonstration, without a word of the book, go
-        if tipo not in ("image", "table", "traco", "pontos") and not b.get("emenda") and not b.get("conferido"):
+        if demonstracoes and tipo not in ("image", "table", "traco", "pontos") and not b.get("emenda") and not b.get("conferido"):
             if re.search(r"\\(?:therefore|because|Rightarrow|Leftrightarrow)\b|[∴∵⇒⇔①②③④⑤⑥⑦⑧⑨]", tb) and \
                     not com_palavras(re.sub(r"\\[a-zA-Z]+", " ", tb), vocab):
                 r = ui("revisao.demonstracao")
@@ -229,14 +249,14 @@ def sem_alucinacoes(blocos: list[dict], n: int, ctx: Any) -> list[dict]:
                 continue
         if tipo not in NAO_TEXTO and not b.get("emenda") and not b.get("conferido"):
             t = re.sub(r"<[^>]+>", " ", tb)
-            r = suspeita(t, ano, outra_lingua)
+            r = suspeita(t, ano, outra_lingua, comentarios, alfabeto)
             texto_r = None
             if r and r[0] == "repeticao":   # the loop goes; what came before it (the entries of an index) stays, for review
                 b2, k = _cortar_laco(b)
                 if not k:
                     r = None                # not a run in a row (a table with the same word in many cells): not a loop
                 else:
-                    r2 = suspeita(re.sub(r"<[^>]+>", " ", texto(b2.get("content", ""))))
+                    r2 = suspeita(re.sub(r"<[^>]+>", " ", texto(b2.get("content", ""))), None, outra_lingua, comentarios, alfabeto)
                     r = r2 if r2 and grave(r2) else ("laco", {"k": k})
                     b = b2
             if r:
@@ -417,15 +437,16 @@ class _Cjk:
 
 def sem_cjk(blocos: list[dict], n: int, linhas_de, ctx: Any) -> list[dict]:
     """Chinese and Japanese letters out of the blocks of page ``n`` (see above). ``linhas_de(bbox)``: the Apple Vision
-    lines read in that box of the page ([] without Apple Vision: every swapped word then becomes «[?]»). For a book
-    whose language is written in those letters, nothing is done (``[leitura] cjk = false``)."""
-    if not ctx.opcao("leitura.cjk", True):
+    lines read in that box of the page ([] without Apple Vision: every swapped word then becomes «[?]»). Only for a
+    language plugin that says those letters are not its books' (``[leitura] cjk = true``: off in ``base``, on in
+    ``pt``)."""
+    if not ctx.opcao("leitura.cjk", False):
         return blocos
     cj = _Cjk(ctx)
     ui = ctx.texto_ui
     fora = []
     for b in blocos:
-        if b.get("emenda") or not re.search(CJK + "|[，、。（）『』]", texto(b.get("content", ""))):
+        if b.get("emenda") or b.get("conferido") or not re.search(CJK + "|[，、。（）『』]", texto(b.get("content", ""))):
             fora.append(b)
             continue
         vl = linhas_de(b["bbox"])

@@ -105,7 +105,7 @@ def sem_guia(x: str, ctx: Contexto) -> str:
     its usual abbreviations (``abreviaturas_de_indice``)."""
     y = x.rstrip(" .")
     u = re.search(r"([A-Za-zà-ÿ]+)$", y)
-    fins = ctx.opcao("leitura.fins_de_abreviatura", "")
+    fins = "".join(re.escape(c) for c in ctx.opcao("leitura.fins_de_abreviatura", ""))
     usuais = ctx.opcao("leitura.abreviaturas_de_indice", [])
     if u and x[len(y):].startswith(".") and ((fins and re.search(f"[{fins}]$", u.group(1).lower())) or u.group(1).lower() in usuais):
         return y + "."
@@ -122,14 +122,19 @@ def entrada_a_negrito(t: str, n: int, ctx: Contexto, antes: str = "") -> str:
     Latin name with its author («Cucurbita odorata, Vell»). A block that goes on from the one before (which ends
     without a full stop: «Fam. das / Liliaceas.—») is not an entry, unless the one before is complete: a short
     cross-reference («Faz-chorar. — V Caha-xio») or an entry ending in a comma read for a full stop («Coca.— V
-    Ipadú,»), but not one ending in the Latin name, waiting for its author («Jalapinha. — Convolvulus pendulus,»)."""
+    Ipadú,»), but not one ending in the Latin name, waiting for its author («Jalapinha. — Convolvulus pendulus,»).
+    The abbreviations of the cross-reference («V.», *vide*) and of the family («Fam.») are the language plugin's
+    (``[leitura] remissao``, ``familia``)."""
     ent = ctx.estilo.get("negrito_entradas")
     if not ent or not (ent[0] <= n <= ent[1]):
         return t
     a_ = antes.strip()
-    completa = len(a_) < 60 and not re.search(r"[—-]\s*$", a_) and (re.search(r"[—-]\s*V\.?\s+[A-ZÀ-Ý][^—]*$", a_) or
+    remissao, familia = ctx.opcao("leitura.remissao", ""), ctx.opcao("leitura.familia", "")
+    e_remissao = bool(remissao) and re.search(r"[—-]\s*" + re.escape(remissao) + r"\.?\s+[A-ZÀ-Ý][^—]*$", a_)
+    completa = len(a_) < 60 and not re.search(r"[—-]\s*$", a_) and (e_remissao or
                                                                  (a_.endswith(",") and not re.search(r"[—-]\s*[A-Z][a-zà-ÿ]+ [a-zà-ÿ]+,$", a_)))
-    cauda = len(a_) < 40 and a_.endswith(",") and re.match(r"[—-]\s*Fam\b", a_)   # the end of an entry in two («— Fam. idem,»)
+    # the end of an entry in two («— Fam. idem,»)
+    cauda = bool(familia) and len(a_) < 40 and a_.endswith(",") and re.match(r"[—-]\s*" + re.escape(familia) + r"\b", a_)
     if a_ and not re.search(r"[.!?:»)]\s*$", a_) and not cauda and not (completa and entrada_a_negrito(antes, n, ctx) != antes):
         return t
     m = re.match(r"^(\s*)([A-ZÀ-Ý][a-zà-ÿ][^\n—*]{0,64}?)(\s*(?:\(\*+\))?\s*[.,]?)(\s*—|(?<=[.,])\s*-{1,2}(?=\s*[A-ZÀ-ÝÉ]))", t)
@@ -137,8 +142,8 @@ def entrada_a_negrito(t: str, n: int, ctx: Contexto, antes: str = "") -> str:
         return t
     cab = m.group(2).strip()
     frase = set(ctx.opcao("leitura.palavras_de_frase", []))
-    verbos = "|".join(ctx.opcao("leitura.verbos_de_frase", []))
-    abrev = "|".join(ctx.opcao("leitura.abreviaturas_de_nome", []))
+    verbos = "|".join(re.escape(v) for v in ctx.opcao("leitura.verbos_de_frase", []))
+    abrev = "|".join(re.escape(a) for a in ctx.opcao("leitura.abreviaturas_de_nome", []))
     # the abbreviations inside a name («Fava de S. Ignacio», «Quina de D. Diogo») are not ends of a sentence
     sem_abrev = re.sub(r"\b(?:" + abrev + r")\.\s", "X ", cab) if abrev else cab
     if (cab.split()[0].rstrip(".,:") in frase or (verbos and re.search(r"\s(?:" + verbos + r")\s", cab))

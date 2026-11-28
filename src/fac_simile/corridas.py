@@ -25,9 +25,9 @@ def _celulas(h: str) -> list[list[str]]:
 
 def tabela_corrida(b: dict) -> list[str] | None:
     """The columns of a table that is running text, or None: one to four rows, at most three columns, no spans, cells
-    of 250 characters or more on average and mostly letters. Never an emended table."""
+    of 250 characters or more on average and mostly letters. Never an emended or checked table."""
     corpo = next((c for c in b.get("content", []) if isinstance(c, dict) and c.get("type") == "table_body"), None)
-    if b.get("type") != "table" or b.get("emenda") or corpo is None or re.search(r"(?:col|row)span", texto(corpo)):
+    if b.get("type") != "table" or b.get("emenda") or b.get("conferido") or corpo is None or re.search(r"(?:col|row)span", texto(corpo)):
         return None
     linhas_t = _celulas(texto(corpo))
     cel = [c for l in linhas_t for c in l if c]

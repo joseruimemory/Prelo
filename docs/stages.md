@@ -65,7 +65,12 @@ writes where it did not read, «[Illegible]», «[No text]», the signs of a tex
 set aside: a notice takes its place, seen only in review mode. A weak sign (English in a book in another language: an
 old book may quote Hamlet) keeps the block, marked for review. A page with two invented blocks and no more good ones
 is a blank or unreadable page, and the rest of it goes too. A block emended by hand, or marked `"conferido"` in the
-emendas (checked on the scan), is never looked at. Everything is listed in `revisao/alucinacoes.json`, by page.
+emendas (checked on the scan), is never looked at, here nor by the three passes below. Everything is listed in
+`revisao/alucinacoes.json`, by page. What depends on the book's language and kind is a setting (`[guarda]`): the
+model's comments and English mathematics, English in a book in another language, a whole block in another alphabet
+and demonstrations on a rule are off in `base`, so an English, Greek or Russian book comes through intact, and on in
+`pt`; the model's markers are on in both. MinerU's own debris (a block that is only «[Figure 1]», a backslash or
+«###») is always dropped, silently.
 
 On the pages made, three things read Apple Vision again, in boxes of the page (cached with the page's reading):
 
@@ -84,8 +89,9 @@ On the pages made, three things read Apple Vision again, in boxes of the page (c
 
 The book's own corrections, in `emendas.json`, each naming the page and the block it replaces and saying why
 (`prelo emendar verificar` checks them): a block's text (with `*italics*`; `"tipo"` changes the block's type, as for
-the items MinerU took for titles), a block checked on the scan and kept as read (`"conferido": true`, which the
-hallucination guard then leaves alone), a contents list line by line, a table,
+the items MinerU took for titles), a block checked on the scan and kept as read (`"conferido": true`: the
+hallucination guard and the passes that read Apple Vision again leave it alone; the cleaning on entry and the
+formulas still apply), a contents list line by line, a table,
 a block to drop, a new block the reader missed, in a box measured on the scan (a printed line of dots takes its
 `passo`), or the caption of an engraving or a table (`"legenda": k`, the piece of the block). In a contents list, an
 empty line is a space and «Pág.» goes small to the right. `italicos.json` and `negritos.json` list the pieces seen in

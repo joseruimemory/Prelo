@@ -14,10 +14,13 @@ codigo = "en"
 # what the language writes that the readers get wrong (a language plugin fills these in)
 [leitura]
 cifrao = false          # money written with the cifrão («15$000»): MinerU reads it as a comma (cifrao.py)
-cjk = true              # Chinese and Japanese letters are not the book's: taken out of words (alucinacoes.py)
+cjk = false             # Chinese and Japanese letters are not the book's: taken out of words (alucinacoes.py)
 unidades = []           # unit abbreviations that take the dot read as a hyphen («kilog- 50»)
 unidades_sem_ponto = [] # and those that take it when the reader left it out («kilog 240»)
-ordinal_lido_asterisco = []   # abbreviations whose «º» is read as «*» («Cast.*-Branco»)
+ordinal_lido_asterisco = {}   # abbreviations whose ordinal sign is read as «*», and what they become
+ordinais_em_expoente = {}     # superscript letters written as signs of their own («^{a}» as «ª»)
+remissao = ""           # the cross-reference abbreviation of a dictionary entry («V.», vide)
+familia = ""            # the abbreviation of «family» that ends an entry in two
 cliticos = []           # words that follow a hyphen and belong to the word before it («formam-/se»)
 fins_de_abreviatura = ""      # letters a word does not end in: a contents line ending in one keeps its dot
 abreviaturas_de_indice = []   # and the abbreviations that keep it anyway
@@ -26,10 +29,21 @@ verbos_de_frase = []    # verbs that make a sentence of a would-be entry
 abreviaturas_de_nome = []     # abbreviations inside a name («S.», «D.»), not ends of a sentence
 dicas_cjk = {}          # the sense of Chinese letters as the start of the word they replace
 
+# what the hallucination guard looks for (alucinacoes.py): what depends on the book's language and kind is off here
+[guarda]
+comentarios = false     # the model's own comments and English mathematics («The image…», «let x be»): in a book in
+                        # English, «The page is torn» or «Rule 1.» are the book's
+ingles = false          # English text in a book in another language
+outro_alfabeto = false  # a whole block in another alphabet: in a Greek or Russian book it is the book's
+demonstracoes = false   # the signs of a demonstration on a rule («∴ m = 3/2»): a mathematics book has them
+marcadores = true       # the markers the reading model writes where it did not read («[Illegible]», «[No text]»)
+
 # how the reasons of the emendas are joined in the caption (a language plugin may say more)
 [emendas]
-coda = ""               # a closing remark the reasons share, said once at the end (a regular expression)
+coda = ""               # a closing remark the reasons of a book share, said once at the end (a regular expression;
+                        # the book's manifest gives it)
 troca = ""              # the shape of one change, joined under its reason (a regular expression)
+separador = ""          # the word between the two sides of a change
 
 # how the 3D book is bound (a collection plugin says more)
 [livro3d]

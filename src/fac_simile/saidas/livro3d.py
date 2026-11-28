@@ -104,6 +104,12 @@ def vez_do_chrome():
 def correr_chrome(args: list[str], perfil: Path, tentativas: int = 3, tecto: int = TECTO) -> str:
     """Runs the headless browser with the fixed profile, under the hard ceiling, trying again if it locks up; its
     standard output (for ``--dump-dom``), or "" if every try ran past the ceiling."""
+    def matar(p: subprocess.Popen) -> None:
+        with contextlib.suppress(ProcessLookupError, PermissionError, AttributeError):
+            os.killpg(p.pid, signal.SIGKILL)
+        subprocess.run(["pkill", "-9", "-f", f"user-data-dir={perfil}"], capture_output=True)
+        p.communicate()
+
     for _ in range(tentativas):
         p = subprocess.Popen(_chrome(f"--user-data-dir={perfil}", *args), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                              text=True, start_new_session=True)
@@ -112,10 +118,10 @@ def correr_chrome(args: list[str], perfil: Path, tentativas: int = 3, tecto: int
             return out or ""
         except subprocess.TimeoutExpired:
             print(f"  the browser ran past {tecto} s: killed, and tried again", flush=True)
-            with contextlib.suppress(ProcessLookupError, PermissionError, AttributeError):
-                os.killpg(p.pid, signal.SIGKILL)
-            subprocess.run(["pkill", "-9", "-f", f"user-data-dir={perfil}"], capture_output=True)
-            p.communicate()
+            matar(p)
+        except BaseException:          # Ctrl-C or any other way out: the browser does not stay behind
+            matar(p)
+            raise
     return ""
 
 

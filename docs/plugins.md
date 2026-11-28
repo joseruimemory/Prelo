@@ -19,13 +19,18 @@ plugins/meu-jornal/
 - **language** (`tipo = "lingua"`): the word key that aligns two spellings of the same word, the interface strings
   of the generated pages (with the reasons of the hallucination guard, `[interface.revisao]`), and what the language
   writes that the readers get wrong (`[leitura]`): whether money is written with the cifrão (`cifrao`), the unit
-  abbreviations whose dot is read as a hyphen (`unidades`, `unidades_sem_ponto`), the abbreviations whose «º» is read
-  as «*» (`ordinal_lido_asterisco`), the words after a hyphen that belong to the word before it (`cliticos`), the
+  abbreviations whose dot is read as a hyphen (`unidades`, `unidades_sem_ponto`), the abbreviations whose ordinal sign
+  is read as «*» and what they become (`ordinal_lido_asterisco`), the superscript letters written as signs
+  (`ordinais_em_expoente`), the abbreviations of a dictionary's cross-reference and family (`remissao`, `familia`),
+  whether Chinese letters are out of place (`cjk`), the words after a hyphen that belong to the word before it (`cliticos`), the
   letters no word ends in and the usual abbreviations, which keep their dot at the end of a contents line
   (`fins_de_abreviatura`, `abreviaturas_de_indice`), the words and verbs that make a sentence of a would-be dictionary
   entry (`palavras_de_frase`, `verbos_de_frase`, `abreviaturas_de_nome`), and the sense of Chinese letters as the start
-  of the word they replace (`dicas_cjk`); and how the emendas' reasons are joined in the caption (`[emendas] coda`,
-  `troca`). `base` leaves them all empty; `pt` fills them for Portuguese.
+  of the word they replace (`dicas_cjk`); what the hallucination guard looks for (`[guarda]`: `comentarios`, `ingles`,
+  `outro_alfabeto`, `demonstracoes`, `marcadores`); and how the emendas' reasons are joined in the caption
+  (`[emendas] troca`, `separador`). `base` leaves them all empty or off (but the model's markers); `pt` fills them for
+  Portuguese. Every list is matched as plain text (escaped), never as a regular expression, except `troca`. A closing
+  remark a book's emendas share (`[emendas] coda`, a regular expression) belongs in that book's manifest.
 - **collection** (`tipo = "coleccao"`): *how the work is laid out*. Columns and rules, how the book is bound for the 3D
   book, its shelf style, its bibliographic record, its list of numbers. Each collection declares its period:
   `herda = "pt-1930"`.

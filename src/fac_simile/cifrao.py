@@ -33,7 +33,7 @@ def sem_cifrao(blocos: list[dict], n: int, linhas_de: Callable[[list[float]], li
         return blocos
     fora = []
     for b in blocos:
-        if b.get("emenda") or b.get("type") in ("image", "duvida") or not CIF.search(texto(b.get("content", ""))):
+        if b.get("emenda") or b.get("conferido") or b.get("type") in ("image", "duvida") or not CIF.search(texto(b.get("content", ""))):
             fora.append(b)
             continue
         tx = texto(b.get("content", ""))

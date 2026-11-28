@@ -357,15 +357,14 @@ def limpar_leitura(m: dict | None, ctx: Any = None) -> None:
 
     From the language plugin's profile: the cifrão read «φ» between digits (``[leitura] cifrao``); the unit
     abbreviations that take the dot read as a hyphen (``unidades``, :func:`abreviaturas`); the abbreviations whose
-    «º» is read as «*» (``ordinal_lido_asterisco``: «Cast.*-Branco» is «Cast.º-Branco»)."""
+    ordinal sign is read as «*», with what they become (``ordinal_lido_asterisco``, a table: in ``pt``, ``Cast =
+    ".º-"``, so «Cast.*-Branco» is «Cast.º-Branco»)."""
     cifrao = bool(opcao(ctx, "leitura.cifrao", False))
     unidades = list(opcao(ctx, "leitura.unidades", []))
     sem_ponto = list(opcao(ctx, "leitura.unidades_sem_ponto", []))
-    ordinais = list(opcao(ctx, "leitura.ordinal_lido_asterisco", []))
+    ordinais = [(re.compile(r"(?<=\b" + re.escape(o) + r")\. ?-?\* ?-? ?(?=[A-ZÀ-Ý])"), str(fica))
+                for o, fica in dict(opcao(ctx, "leitura.ordinal_lido_asterisco", {}) or {}).items()]
     tem_unidade = re.compile(r"\b(?:" + "|".join(re.escape(u) for u in unidades) + r")(?:-|\s+\d)") if unidades else None
-    ordinal = re.compile(r"(?<=\b(?:" + "|".join(re.escape(o) for o in ordinais) + r"))\. ?-?\* ?-? ?(?=[A-ZÀ-Ý])") \
-        if ordinais and len({len(o) for o in ordinais}) == 1 else None
-    ordinal_varios = [re.compile(r"(?<=\b" + re.escape(o) + r")\. ?-?\* ?-? ?(?=[A-ZÀ-Ý])") for o in ordinais] if ordinal is None else []
 
     def andar(c: Any) -> Any:
         if isinstance(c, list):
@@ -387,10 +386,8 @@ def limpar_leitura(m: dict | None, ctx: Any = None) -> None:
             if re.search(r"[a-zà-ÿ]{2}\.?\d{2}", v):
                 v = descolado(v)
             if "*" in v:
-                if ordinal is not None:
-                    v = ordinal.sub(".º-", v)
-                for o in ordinal_varios:
-                    v = o.sub(".º-", v)
+                for o, fica in ordinais:
+                    v = o.sub(fica.replace("\\", "\\\\"), v)
                 v = re.sub(r"(?<=[A-Za-zÀ-ÿ])\*(?=[A-Za-zà-ÿ])", " ", v)
             if c.get("type") != "table_body" and "&" in v:
                 v = html.unescape(v)
@@ -485,13 +482,16 @@ def tabela(h: str) -> str:
 _SOBE = str.maketrans("0123456789+-()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾")
 
 
-def legivel(q: str) -> str:
+def legivel(q: str, ordinais: dict[str, str] | None = None) -> str:
     """LaTeX quoted in plain text (an emenda's reason that cites what MinerU read: «2.^{a}», «\\$38\\$08»), as it reads:
-    a superscript in superscript letters, the cifrão without its backslash, the commands out."""
+    a superscript in superscript letters, the cifrão without its backslash, the commands out. ``ordinais``: the
+    letters in superscript the language writes as signs of their own (``[leitura] ordinais_em_expoente``: in ``pt``,
+    «^{a}» is «ª» and «^{o}» is «º»)."""
     if not re.search(r"\\|\^\{|_\{", q):
         return q
     q = q.replace("\\$", "$")
-    q = re.sub(r"\^\{\s*([ao])\s*\}", lambda m: {"a": "ª", "o": "º"}[m.group(1)], q)
+    if ordinais:
+        q = re.sub(r"\^\{\s*(" + "|".join(re.escape(k) for k in ordinais) + r")\s*\}", lambda m: ordinais[m.group(1)], q)
     q = re.sub(r"\^\{([0-9+\-() ]{1,8})\}", lambda m: m.group(1).replace(" ", "").translate(_SOBE), q)
     q = re.sub(r"\^\{\\?circ\}|\^\\circ", "°", q)
     for _ in range(3):

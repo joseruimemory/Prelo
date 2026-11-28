@@ -27,22 +27,22 @@ class Desdobrar(unittest.TestCase):
         self.assertEqual(desdobrar([a, b])[1]["content"][0]["content"], b["content"][0]["content"])
 
     def test_paragrafo_lido_duas_vezes(self):
-        a = t([0.1, 0.10, 0.9, 0.14], "Até meados de Julho, pouco mais")
-        b = t([0.1, 0.10, 0.5, 0.40], "Até meados de Julho, pouco mais ou menos, todos os estolhos se cortam ou se deixam")
+        a = t([0.1, 0.10, 0.9, 0.14], "Na primavera, quando a terra")
+        b = t([0.1, 0.10, 0.5, 0.40], "Na primavera, quando a terra aquece, as sementes de nabo nascem depressa e bem")
         fora = desdobrar([a, b])
-        self.assertEqual(fora[1]["content"][0]["content"], "ou menos, todos os estolhos se cortam ou se deixam")
+        self.assertEqual(fora[1]["content"][0]["content"], "aquece, as sementes de nabo nascem depressa e bem")
         self.assertEqual(fora[1]["bbox"][1], 0.14)
 
     def test_dentro_do_primeiro_a_caixa_nao_se_inverte(self):
-        a = t([0.1, 0.10, 0.9, 0.50], "Até meados de Julho, pouco mais ou menos")
-        b = t([0.1, 0.12, 0.5, 0.30], "Até meados de Julho, pouco mais ou menos, todos os estolhos")
+        a = t([0.1, 0.10, 0.9, 0.50], "Na primavera, quando a terra aquece")
+        b = t([0.1, 0.12, 0.5, 0.30], "Na primavera, quando a terra aquece, as sementes")
         bb = desdobrar([a, b])[1]["bbox"]
         self.assertLess(bb[1], bb[3])
 
     def test_o_emendado_tambem_se_corta(self):
-        a = t([0.1, 0.10, 0.9, 0.14], "Até meados de Julho, pouco mais")
-        b = t([0.1, 0.10, 0.5, 0.40], "Até meados de Julho, pouco mais ou menos", emenda="porque")
-        self.assertEqual(desdobrar([a, b])[1]["content"][0]["content"], "ou menos")
+        a = t([0.1, 0.10, 0.9, 0.14], "Na primavera, quando a terra")
+        b = t([0.1, 0.10, 0.5, 0.40], "Na primavera, quando a terra aquece", emenda="porque")
+        self.assertEqual(desdobrar([a, b])[1]["content"][0]["content"], "aquece")
 
 
 class Fotografias(unittest.TestCase):

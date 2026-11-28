@@ -9,9 +9,13 @@ codigo = "pt"
 # what Portuguese books write that the readers get wrong
 [leitura]
 cifrao = true           # réis and escudos: «15$000», «12.000$00»
+cjk = true              # no Chinese nor Japanese in a Portuguese book
 unidades = ["kilog", "kilogr", "kil", "lit", "litr", "pag", "gr", "grs", "hect", "hectol", "alq", "arr", "rs", "cent", "met"]
 unidades_sem_ponto = ["kilog", "kilogr"]
-ordinal_lido_asterisco = ["Cast"]       # «Cast.º-Branco»
+ordinal_lido_asterisco = { Cast = ".º-" }       # «Cast.*-Branco» is «Cast.º-Branco»
+ordinais_em_expoente = { a = "ª", o = "º" }     # «2.^{a}» is «2.ª»
+remissao = "V"          # «— V. Milho»: see Milho
+familia = "Fam"         # «— Fam. das Liliaceas»
 cliticos = ["se", "lhe", "lhes", "o", "a", "os", "as", "me", "te", "nos", "vos", "lo", "la", "los", "las", "no", "na", "nas",
             "ha", "hia", "hão", "ia", "emos", "ei", "ás", "á"]
 fins_de_abreviatura = "bcdfghjkpqtvwy"
@@ -29,10 +33,18 @@ abreviaturas_de_nome = ["S", "D", "Fr", "St", "Sto", "Sta", "Sr", "Dr", "N", "Pe
 # 创建 is «create» (Portuguese «cr…»: «creação»), 効 «effect» («ef…»: «effeito»)
 dicas_cjk = { "创建" = "cr", "創建" = "cr", "创" = "cr", "創" = "cr", "効" = "ef", "效" = "ef" }
 
-# the emendas' reasons in the caption: the remark they share, and the shape of one change («x» por «y»)
+# in a Portuguese book, the reading model's English, a whole block in another alphabet and a demonstration drawn on a
+# rule are not the book's
+[guarda]
+comentarios = true
+ingles = true
+outro_alfabeto = true
+demonstracoes = true
+
+# the emendas' reasons in the caption: the shape of one change («x» por «y»)
 [emendas]
-coda = '\s*\((?:depois de um (?:[a-zà-ÿ]+ )?verificador independente|a leitura conferida)[^()]*(?:\([^()]*\))?\)'
 troca = '«.*» por «.*»'
+separador = "por"
 
 [interface]
 pagina = "Página {n}"

@@ -13,9 +13,15 @@ the books it was checked against (see *Checked* below).
   times, a series of years past the book's own, a whole block in another alphabet, the markers «[Illegible]» and
   «[No text]», a textbook demonstration drawn on a printed rule) is set aside, and a notice takes its place; a weak
   sign (English in a book in another language) keeps the block, marked for review; a page of inventions loses the
-  rest of its text too. Emended blocks, and blocks marked `"conferido"` in the emendas, are never looked at. Listed
-  by page in `revisao/alucinacoes.json`.
-- **Chinese and Japanese letters inside real words** are read again in Apple Vision's lines at their place, and kept
+  rest of its text too. Listed by page in `revisao/alucinacoes.json`. What depends on the book's language and kind is
+  a setting of the plugin chain (`[guarda]`): the model's comments and English mathematics (`comentarios`), English
+  in a book in another language (`ingles`), a whole block in another alphabet (`outro_alfabeto`) and demonstrations
+  on a rule (`demonstracoes`) are **off in `base`** (an English, Greek or Russian book comes through intact) and on in
+  `pt`; the model's markers (`marcadores`) are on in both. MinerU's own debris is always dropped, **silently, without
+  a notice**: a block that is only a placeholder for an engraving («[Figure 1]», «[Figure: …]»), only a backslash
+  («\\», a page number misread) or only «###».
+- **Chinese and Japanese letters inside real words** (for a language plugin with `[leitura] cjk = true`: **off in
+  `base`**, on in `pt`) are read again in Apple Vision's lines at their place, and kept
   only when they fit what is left of the word and the sense of the letters (the language plugin's `dicas_cjk`), in
   the book's spelling; otherwise «[?]», for review. A word is never cut to a piece that looks like a word.
 - **The cifrão read as a comma** (`cifrao.py`, for languages with `[leitura] cifrao = true`): «15$000» read as
@@ -28,13 +34,23 @@ the books it was checked against (see *Checked* below).
 - Apple Vision read in a box of the page (`legendas.vision_recorte`), cached with the page's reading.
 - `estilo.json`: `pontos_indice` may give the dots' step in em; `titulos_redondos`; `negrito_entradas` (a
   dictionary's entries in bold on a range of pages).
-- Emendas: `"tipo"` changes a block's type; `"conferido"` keeps a block as read. Notes: `"marcar"` narrows the mark
-  to a piece of the anchor.
+- Emendas: `"tipo"` changes a block's type; `"conferido"` (checked on the scan) keeps a block as read by the
+  hallucination guard and by the passes that read Apple Vision again (the Chinese letters, the cifrão, the tables
+  that are running text). The cleaning on entry (entities, LaTeX debris, the language's abbreviations) and the
+  formulas still apply to it, as to every block of the reading. Notes: `"marcar"` narrows the mark to a piece of the
+  anchor.
 - `[livro3d] mancha_gravuras`: the text block of a re-imposed page holds its engravings (a photograph's light sky).
-- The language plugin's lists (`[leitura]`, `[emendas]`, `[interface.revisao]`), empty in `base` and filled in `pt`.
+- The language plugin's lists (`[leitura]`, `[guarda]`, `[emendas]`, `[interface.revisao]`), empty or off in `base` and
+  filled in `pt`: the unit abbreviations, the ordinal signs read as «*» and what they become, the superscript letters
+  written as signs (`^{a}` as «ª»), the abbreviations of a dictionary's cross-reference and family («V.», «Fam.»), the
+  words that make a sentence, the words after a hyphen, the hints of the Chinese letters, and the shape of a change in
+  the caption («x» por «y»). A closing remark the reasons of a book share (`[emendas] coda`) is the book's: its
+  manifest gives it.
 
 ### Changed
 
+- `"pontos_indice": true` in `estilo.json` now spaces the inked dots of a contents page 1.15 em apart, as measured on
+  the paper (it was 0.5 em, twice as close as printed); a number gives another step.
 - On entry, in every reading: HTML entities written twice, LaTeX's spaces and line breaks outside formulas, runs of
   thousands of dots, a word glued to the number after it, a speck read as «*» between letters; and the language's
   unit abbreviations whose dot was read as a hyphen («kilog- 50») and abbreviations whose «º» was read as «*».
@@ -54,7 +70,8 @@ the books it was checked against (see *Checked* below).
   engraving of a page is centred as its caption; a contents line keeps the dot of an abbreviation at its end.
 - The type's ceiling follows the block's height (the large titles of 2200 px sheets were too small).
 - The 3D book's browser: one fixed profile and one fixed work file, reused in the user's cache, one page at a time;
-  a hard ceiling of 60 s per page, past which the browser's whole process group is killed and the page tried again.
+  a hard ceiling of 60 s per page, past which the browser's whole process group is killed and the page tried again;
+  an interrupt (Ctrl-C) kills it too.
   No folder is made per page or per run, and nothing is sent to a trash.
 - The search text leaves out the review notices and keeps a contents line's name and number, a table's cells and
   line breaks apart.
@@ -66,13 +83,15 @@ the books it was checked against (see *Checked* below).
 
 ### Checked
 
-- 83 unit tests (33 new) and the bench.
+- 90 unit tests (40 new: among them an English page and a Greek page through `base` intact, and the same pages
+  through `pt` as before) and the bench.
 - The equivalence with the generator, as for 0.1: the same reading and the same book data through both, the pages
   compared with the comments of the CSS and the script left out (and the two differences Prelo has had since 0.1:
   the empty icon link, and the label of a caption read by Apple Vision, which names «the main reader»). 1,096 pages
   of 37 books (the pages the generator's last rounds changed, and random pages of each book): all the same, and the
   same review lists. One whole booklet with its 3D book: all its pages, and the sheets at 1100 and 2200 px, the
   engravings of the «+», the search text and the notes, the same pixel for pixel.
+  After the guard's settings moved to the profiles, 435 of those pages in 13 books made again: all the same.
 
 ## 0.1.0 — 2026-11-27
 

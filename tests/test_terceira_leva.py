@@ -138,7 +138,7 @@ class Enfase(unittest.TestCase):
         self.assertEqual(h, '<table><tr><td align="left">primeira linha<br>segunda linha</td><td>&gt; 3</td></tr></table>')
 
     def test_latex_citado_numa_legenda(self):
-        self.assertEqual(legivel("«2.^{a}» por «2.ª» e «\\$38\\$08»"), "«2.ª» por «2.ª» e «$38$08»")
+        self.assertEqual(legivel("«2.^{a}» por «2.ª» e «\\$38\\$08»", {"a": "ª"}), "«2.ª» por «2.ª» e «$38$08»")
 
 
 class Guarda(unittest.TestCase):
@@ -189,6 +189,88 @@ class Guarda(unittest.TestCase):
         self.assertTrue(fora[0]["rever"])
         fora = A.sem_cjk([t([0, 0, 1, .1], "1. 用 H2 的物质")], 1, lambda bb: [], ctx)
         self.assertEqual(fora[0]["type"], "duvida")
+
+
+class GuardaPorLingua(unittest.TestCase):
+    """What depends on the book's language is a setting: off in ``base``, on in ``pt``."""
+
+    def test_uma_pagina_inglesa_passa_inteira_na_base(self):
+        ctx = ctx_de("base", vocab={})
+        bl = [t([0, 0, 1, .1], "The page is torn at the corner, and the image of the plant is lost."),
+              t([0, .1, 1, .2], "Rule 1. Sow thinly, and we have the best crop."),
+              t([0, .2, 1, .3], "Therefore the gardener who has been patient will reap the reward.")]
+        fora = A.sem_alucinacoes(bl, 1, ctx)
+        self.assertEqual(fora, bl)
+        self.assertEqual(ctx.alucinacoes, {})
+
+    def test_uma_pagina_grega_passa_inteira_na_base(self):
+        ctx = ctx_de("base", vocab={})
+        bl = [t([0, 0, 1, .1], "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος."),
+              t([0, .1, 1, .2], "Περὶ φυτῶν ἱστορία, βιβλίον πρῶτον, κεφάλαιον δεύτερον.")]
+        self.assertEqual(A.sem_alucinacoes(bl, 1, ctx), bl)
+        self.assertEqual(A.sem_cjk(bl, 1, lambda bb: [], ctx), bl)
+
+    def test_em_portugues_fica_como_era(self):
+        ctx = ctx_de("pt", vocab={})
+        bl = [t([0, 0, 1, .1], "The page is torn at the corner, and the image of the plant is lost."),
+              t([0, .1, 1, .2], "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.")]
+        self.assertEqual([b["chave"] for b in A.sem_alucinacoes(bl, 1, ctx)], ["comentario", "outro_alfabeto"])
+
+    def test_o_laco_com_maior_e_menor_que_nao_sao_etiquetas(self):
+        t_, k = A.sem_repeticao("a > b " + "rosa branca " * 40 + "< c")
+        self.assertEqual(t_, "a > b rosa branca < c")
+        self.assertEqual(k, 78)
+        t_, k = A.sem_repeticao("<td>x > y</td><td>" + "rosa " * 40 + "</td>")
+        self.assertEqual((t_, k), ("<td>x > y</td><td>rosa </td>", 39))
+
+    def test_conferido_fica_como_lido(self):
+        ctx = ctx_de(vocab={"creação": 4, "nossa": 9})
+        b = t([0, 0, 1, .1], "a nossa 创建ação custa 15,5000 [No text]", conferido="visto na digitalização")
+        linhas = lambda bb: [{"t": "a nossa creação custa 15$000", "bbox": [0, 0, 1, .1]}]  # noqa: E731
+        self.assertEqual(A.sem_alucinacoes([b], 1, ctx), [b])
+        self.assertEqual(A.sem_cjk([b], 1, linhas, ctx), [b])
+        self.assertEqual(sem_cifrao([b], 1, linhas, ctx), [b])
+
+    def test_ordinais_e_remissoes_sao_da_lingua(self):
+        self.assertEqual(legivel("«2.^{a}»"), "«2.a»")
+        self.assertEqual(legivel("«2.^{a}»", {"a": "ª"}), "«2.ª»")
+        m = pagina(t([0, 0, 1, .1], "Cast.*-Branco"))
+        limpar_leitura(m, ctx_de("pt"))
+        self.assertEqual(texto(m["pages"][0]["blocks"][0]["content"]), "Cast.º-Branco")
+        pt, base = ctx_de("pt", estilo={"negrito_entradas": [1, 9]}), ctx_de("base", estilo={"negrito_entradas": [1, 9]})
+        antes = "Faz-chorar. — V Caha-xio"            # a complete cross-reference, in Portuguese
+        self.assertEqual(entrada_a_negrito("Coca.— V Ipadú", 2, pt, antes), "**Coca**.— V Ipadú")
+        self.assertEqual(entrada_a_negrito("Coca.— V Ipadú", 2, base, antes), "Coca.— V Ipadú")
+
+
+class Interromper(unittest.TestCase):
+    def test_ctrl_c_nao_deixa_o_chrome_vivo(self):
+        import signal
+        from fac_simile.saidas import livro3d
+        d = Path(tempfile.mkdtemp())
+        antes = {k: os.environ.get(k) for k in ("XDG_CACHE_HOME", "FACSIMILE_CHROME")}
+        try:
+            os.environ["XDG_CACHE_HOME"] = str(d / "cache")
+            f = d / "chrome"
+            f.write_text(f"#!/bin/sh\necho $$ > {d / 'pid'}\nsleep 30\n")
+            f.chmod(f.stat().st_mode | stat.S_IEXEC)
+            os.environ["FACSIMILE_CHROME"] = str(f)
+
+            def interromper(*_):
+                raise KeyboardInterrupt
+            velho = signal.signal(signal.SIGALRM, interromper)
+            signal.alarm(2)
+            try:
+                with self.assertRaises(KeyboardInterrupt):
+                    livro3d.correr_chrome(["--dump-dom", "x"], livro3d.perfil_chrome(), tentativas=1, tecto=30)
+            finally:
+                signal.alarm(0)
+                signal.signal(signal.SIGALRM, velho)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(int((d / "pid").read_text()), 0)
+        finally:
+            for k, v in antes.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
 
 class Cifrao(unittest.TestCase):

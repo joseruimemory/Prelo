@@ -39,13 +39,16 @@ def estilo_do_livro(ctx: Contexto) -> str:
 def legenda(p: Pagina, ctx: Contexto) -> str:
     """The caption under the text page: the reasons of the emendas, each said once, and what is left for review,
     which shows only in review mode. Pieces of a reason («…; …») are said once; the changes under the same reason
-    are said under it once («reason: «x» por «y», «z» por «w»», by the language plugin's ``[emendas] troca``), and
-    what was changed is said as text, without the table tags of the cells; a closing remark the reasons share (the
-    plugin's ``[emendas] coda``, «(depois de um verificador independente…)») is said once, at the end, unless a
-    reason already says it; LaTeX quoted in a reason is said as it reads (``texto.legivel``)."""
+    are said under it once («reason: «x» por «y», «z» por «w»», by the language plugin's ``[emendas] troca``, a
+    regular expression, and ``separador``, the word between the two sides), and what was changed is said as text,
+    without the table tags of the cells; a closing remark the reasons of a book share (``[emendas] coda``, a regular
+    expression the book's manifest may give) is said once, at the end, unless a reason already says it; LaTeX quoted
+    in a reason is said as it reads (``texto.legivel``)."""
     ui = ctx.texto_ui
     coda = ctx.opcao("emendas.coda", "")
     troca = ctx.opcao("emendas.troca", "")
+    sep = ctx.opcao("emendas.separador", "")
+    ordinais = dict(ctx.opcao("leitura.ordinais_em_expoente", {}) or {})
     emendas = list(p.emendas)
     codas: list[str] = []
     if coda:
@@ -68,7 +71,7 @@ def legenda(p: Pagina, ctx: Contexto) -> str:
         if not re.search(r"</?(?:td|th|tr|table|tbody|thead)\b", q):
             return q
         q = re.sub(r"[ \t]{2,}", " ", re.sub(r"</?(?:td|th|tr|table|tbody|thead)\b[^>]*>", " ", q))
-        return re.sub(r"«\s+", "«", re.sub(r"\s+»(?=,|;|$| por)", "»", q))
+        return re.sub(r"«\s+", "«", re.sub(r"\s+»(?=,|;|$" + (r"| " + re.escape(sep) if sep else "") + ")", "»", q))
 
     juntos: dict[str, list[str]] = {}
     for x in em:
@@ -78,7 +81,7 @@ def legenda(p: Pagina, ctx: Contexto) -> str:
         juntos.setdefault(k_, [])
         if v_ and v_ not in juntos[k_]:
             juntos[k_].append(v_)
-    em = [legivel(k_ + (": " + ", ".join(v_) if v_ else "")) for k_, v_ in juntos.items()]
+    em = [legivel(k_ + (": " + ", ".join(v_) if v_ else ""), ordinais) for k_, v_ in juntos.items()]
     codas = [c_ for c_ in codas if c_.strip("() ").split(" (")[0] not in " ".join(em)]
     if em and codas:
         em[-1] = em[-1] + " " + " ".join(codas)
