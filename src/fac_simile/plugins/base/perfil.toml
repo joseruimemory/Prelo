@@ -11,6 +11,26 @@ sublinhados = false     # section titles underlined, as some booklets print them
 [lingua]
 codigo = "en"
 
+# what the language writes that the readers get wrong (a language plugin fills these in)
+[leitura]
+cifrao = false          # money written with the cifrão («15$000»): MinerU reads it as a comma (cifrao.py)
+cjk = true              # Chinese and Japanese letters are not the book's: taken out of words (alucinacoes.py)
+unidades = []           # unit abbreviations that take the dot read as a hyphen («kilog- 50»)
+unidades_sem_ponto = [] # and those that take it when the reader left it out («kilog 240»)
+ordinal_lido_asterisco = []   # abbreviations whose «º» is read as «*» («Cast.*-Branco»)
+cliticos = []           # words that follow a hyphen and belong to the word before it («formam-/se»)
+fins_de_abreviatura = ""      # letters a word does not end in: a contents line ending in one keeps its dot
+abreviaturas_de_indice = []   # and the abbreviations that keep it anyway
+palavras_de_frase = []  # words that open a sentence, which a dictionary entry does not start with
+verbos_de_frase = []    # verbs that make a sentence of a would-be entry
+abreviaturas_de_nome = []     # abbreviations inside a name («S.», «D.»), not ends of a sentence
+dicas_cjk = {}          # the sense of Chinese letters as the start of the word they replace
+
+# how the reasons of the emendas are joined in the caption (a language plugin may say more)
+[emendas]
+coda = ""               # a closing remark the reasons share, said once at the end (a regular expression)
+troca = ""              # the shape of one change, joined under its reason (a regular expression)
+
 # how the 3D book is bound (a collection plugin says more)
 [livro3d]
 primeira = 1
@@ -48,6 +68,33 @@ volume_so = "volume"
 indice_paginas = "The {total} pages of the PDF as a text facsimile, with the engravings, the rules and the notes. "
 indice_notas = "Outlined in green, the pages with notes."
 lida_pelo_vision = "Read by Apple Vision (the main reader missed it)"
+
+# what is left for review (seen only in review mode, ``?rever``), and the reasons of the hallucination guard
+[interface.revisao]
+posto_de_parte = "Reading set aside: {motivo}. To be checked against the scan."
+inventado = "the reading model invented text in a block ({motivo}), which is not shown"
+por_conferir = "{motivo}: to be checked against the scan (the hallucination guard)"
+por_rever = "To review:"
+formula_estragada = "a formula MinerU read with broken LaTeX, which runs on the line"
+marcador_bloco = "the model did not read this block and wrote a marker in its place"
+marcador_parte = "the model did not read part of this block and wrote a marker in its place, which was taken out"
+marcador_tirado = "a marker of the model inside the text, taken out"
+demonstracao = "an invented demonstration formula, without a word of the book"
+pagina_ilegivel = "the rest of an unreadable or blank page, where the model invented text"
+comentario = "a comment of the model itself, in English"
+matematica = "a sentence of mathematics in English"
+serie_anos = "an invented series of years ({k} years in a row)"
+anos_depois = "years long after the book ({ano})"
+repeticao = "massive repetition ({k} times the same sequence)"
+outro_alfabeto = "another alphabet in a book in the Latin alphabet"
+ingles = "English text in a book in another language"
+varios = "several signs of invention: {sinais}"
+laco = "the model repeated {k} words in a loop, which were taken out; the rest"
+cjk_inventado = "a formula or a sign invented with letters of another alphabet"
+cjk_tiradas = "letters of another alphabet taken out of the text"
+cjk_frase = "a sentence in another alphabet"
+cjk_rever = "the model put letters of another alphabet in the text; they were taken out"
+cifrao = "a cifrão perhaps read as a comma ({lista}), which Apple Vision did not confirm"
 
 [interface.tipos_de_nota]
 autor = "Editor's note"

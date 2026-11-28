@@ -5,7 +5,10 @@ except a reading correction («substituir»), which says so.
      "assinatura": "…", "data": "…", "estado": "por rever"}
 
 Types: «autor» (the editor's own), «ciencia» (scientific update), «edicao» (editorial, [sic]), «correccao» (reading
-correction), «ligacao» (a link to another book on the shelf)."""
+correction), «ligacao» (a link to another book on the shelf).
+
+The anchor finds the place; ``"marcar"`` (a piece of the anchor) narrows the mark to that piece only: the [sic] of
+«â porta» marks the «â», not the whole phrase."""
 from __future__ import annotations
 
 import html
@@ -33,7 +36,12 @@ def com_notas(t: str, n: int, usadas: set[int], ctx: Contexto) -> str:
         for pedaco, marca in partes:
             if marca is None and nota["ancora"] in pedaco and k not in usadas:
                 a, b = pedaco.split(nota["ancora"], 1)
-                novas += [(a, None), (nota.get("substituir", nota["ancora"]), k), (b, None)]
+                alvo = nota.get("substituir", nota["ancora"])
+                if nota.get("marcar") and nota["marcar"] in alvo:
+                    x, y = alvo.split(nota["marcar"], 1)
+                    novas += [(a + x, None), (nota["marcar"], k), (y + b, None)]
+                else:
+                    novas += [(a, None), (alvo, k), (b, None)]
                 usadas.add(k)
             else:
                 novas.append((pedaco, marca))
@@ -66,8 +74,13 @@ def notas_na_tabela(h: str, n: int, usadas: set[int], ctx: Contexto) -> str:
         partes = re.split(r"(<[^>]+>)", h)
         for j, pt in enumerate(partes):
             if not pt.startswith("<") and alvo in pt:
-                partes[j] = pt.replace(alvo, f'<mark class="ancora {nota["tipo"]}" data-nota="{k}">'
-                                       f'{html.escape(nota.get("substituir", nota["ancora"]))}</mark>', 1)
+                novo = nota.get("substituir", nota["ancora"])
+                x, mk, y = "", novo, ""
+                if nota.get("marcar") and nota["marcar"] in novo:      # only that piece
+                    x, y = novo.split(nota["marcar"], 1)
+                    mk = nota["marcar"]
+                partes[j] = pt.replace(alvo, f'{html.escape(x)}<mark class="ancora {nota["tipo"]}" data-nota="{k}">'
+                                       f'{html.escape(mk)}</mark>{html.escape(y)}', 1)
                 usadas.add(k)
                 break
         h = "".join(partes)

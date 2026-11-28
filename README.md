@@ -23,7 +23,7 @@ Every book goes through the same stages ([docs/stages.md](docs/stages.md)):
 |---|---|---|
 | 1. Input | a folder of page images, a [Copista](#copista) book or export, or a PDF → `paginas/` and a PDF | `prelo novo` |
 | 2. Reading | one or more readers: MinerU's vision-language and pipeline backends, Apple Vision, or the given text | `prelo ler` |
-| 3. Choosing | between the readings, word by word, by the period plugin's rule | `prelo gerar` |
+| 3. Choosing | between the readings, word by word, by the period plugin's rule; what the reading model invented set aside for review | `prelo gerar` |
 | 4. Emendas | the book's own corrections, each with its reason, and the known misreadings | `prelo emendar`, `gerar` |
 | 5. Composing | the pages as text, blocks in place, engravings, rules, captions | `prelo gerar` |
 | 6. Outputs | the facsimile site, the searchable PDF, the 3D book and its shelf | `prelo gerar`, `servir` |
@@ -146,6 +146,9 @@ genérico com **plugins**: o livro lê-se segundo o seu **período e língua** e
 - **Plugins**: `base`, `pt`, `pt-1870` («menos acentos ganha»), `pt-1930` (os acentos decide-os a digitalização:
   êste, sôbre, quási, fàcilmente, freqüente), `jornal` e `cartilha`. Compõem-se em cadeia: colecção → período → língua
   → base. As emendas de cada livro ficam no livro, nunca num plugin. Com `pt`, o sítio e o livro 3D falam português.
+- **Revisão**: o que o modelo de leitura inventou (comentários dele, laços, outro alfabeto, os «[No text]») fica de
+  parte, num aviso; os cifrões lidos como vírgula só se trocam com a prova do Apple Vision. As marcas da revisão só se
+  vêem com `?rever` no endereço da página, e a lista fica em `revisao/`.
 - **Comandos**: `prelo novo`, `ler`, `emendar`, `gerar`, `servir`, `banco`, `plugins` (`fac-simile` é o mesmo programa).
 - **Banco de ensaio**: páginas de referência digitalizadas de domínio público (o Jornal de 1872) e sintéticas (a grafia
   de 1930; o texto é nosso, menos o da cartilha, que compõe títulos da lista do n.º 44, de 1932),

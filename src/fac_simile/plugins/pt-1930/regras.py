@@ -57,8 +57,8 @@ def _palavras_vision(ctx) -> set[str]:
 
 def juntar_leituras(basico: str, visao: str, ctx) -> str:
     """``basico`` is the second reading (letter by letter, or Apple Vision's lines), ``visao`` the base."""
-    a = re.findall(r"\w+|[^\w]+", sem_hifen(basico))
-    b = re.findall(r"\w+|[^\w]+", sem_hifen(visao))
+    a = re.findall(r"\w+|[^\w]+", sem_hifen(basico, ctx))
+    b = re.findall(r"\w+|[^\w]+", sem_hifen(visao, ctx))
     terceira = getattr(ctx, "segunda", None) != "apple-vision"     # Apple Vision is a third opinion, unless it is the second
     chave = lambda w: sem_acentos(w.lower())  # noqa: E731
     vistas = None
@@ -87,4 +87,4 @@ def juntar_leituras(basico: str, visao: str, ctx) -> str:
                 ctx.revisao.append({"tipo": "acento", "pagina": ctx.pagina_atual, "visao": y, "basico": x})
     escolhido = "".join(fora)
     # nothing chosen against the vision reading: it stays exactly as it was read (line breaks and hyphens too)
-    return visao if escolhido == sem_hifen(visao) else escolhido
+    return visao if escolhido == sem_hifen(visao, ctx) else escolhido

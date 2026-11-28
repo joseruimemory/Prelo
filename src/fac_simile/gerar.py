@@ -20,7 +20,7 @@ from .compor import compor_livro
 from .contexto import Contexto
 from .leitores import apple_vision
 from .plugins import Cadeia
-from .texto import formulas_em_linha
+from .texto import formulas_em_linha, limpar_leitura
 
 VISOR = Path(__file__).resolve().parent / "visor"
 SAIDAS = ("fac-simile", "pdf", "livro3d")
@@ -109,10 +109,15 @@ def gerar(pasta: Path | str, sitio_dir: Path | str | None = None, paginas: set[i
           + (" + Apple Vision, as the second reading" if ctx.segunda == "apple-vision" else ""), flush=True)
     graficos_como_gravuras(mj)
     graficos_como_gravuras(basico)
-    formulas_em_linha(mj)          # LaTeX inside running text, to text, in both readings
-    formulas_em_linha(basico)
+    limpar_leitura(mj, ctx)        # entities, debris and the language's misread abbreviations, in both readings
+    limpar_leitura(basico, ctx)
+    estragada = ctx.texto_ui("revisao.formula_estragada")
+    cifrao = bool(ctx.opcao("leitura.cifrao", False))
+    formulas_em_linha(mj, estragada, cifrao)          # LaTeX inside running text, to text, in both readings
+    formulas_em_linha(basico, estragada, cifrao)
     ctx.aprender_vocabulario(mj["pages"])
     volumes = cadeia.chamar("volumes", mj["pages"], ctx)
+    ctx.volumes = volumes or {}
     todas = sorted(q["page_idx"] + 1 for q in mj["pages"])
     pags = compor_livro(ctx, pdf, mj, basico, f_visao.parent, saida / "fac-simile" / "imagens")
     # blank pages: a former owner's signature, the other side showing through; the reading is kept for review
@@ -149,8 +154,31 @@ def gerar(pasta: Path | str, sitio_dir: Path | str | None = None, paginas: set[i
     (rev / "revisao.json").write_text(json.dumps(ctx.revisao, ensure_ascii=False, indent=1), encoding="utf-8")
     if ctx.revisao:
         print(f"· left for review: {len(ctx.revisao)} items in {rev / 'revisao.json'}", flush=True)
+    feitas = {p.n for p in pags}
+    al = por_pagina(rev / "alucinacoes.json", feitas, {k: v for k, v in ctx.alucinacoes.items() if k in feitas})
+    cf: dict[int, list] = {}
+    for x in ctx.cifroes:
+        cf.setdefault(x["pagina"], []).append({k: v for k, v in x.items() if k != "pagina"})
+    cf_ = por_pagina(rev / "cifroes.json", feitas, cf)
+    if al:
+        print(f"· left for review: {len(al)} pages where the reading model invented text, in {rev / 'alucinacoes.json'}", flush=True)
+    if any(x["fica"] is None for v in cf_.values() for x in v):
+        print(f"· left for review: cifrões Apple Vision did not confirm, in {rev / 'cifroes.json'}", flush=True)
     print(f"· done in {time.time() - t0:.0f} s", flush=True)
     return saida
+
+
+def por_pagina(f: Path, feitas: set[int], novas: dict[int, list]) -> dict[str, list]:
+    """A review file by page (``alucinacoes.json``, ``cifroes.json``): the pages made now replace their entries, even
+    when they are left with none; the other pages' entries stay (a generation of some pages only)."""
+    antes = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    for k in feitas:
+        antes.pop(str(k), None)
+    antes.update({str(k): v for k, v in novas.items() if v})
+    antes = dict(sorted(antes.items(), key=lambda kv: int(kv[0])))
+    if antes or f.exists():
+        f.write_text(json.dumps(antes, ensure_ascii=False, indent=1), encoding="utf-8")
+    return antes
 
 
 def instalar_visor(sitio_dir: Path) -> Path:

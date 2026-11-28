@@ -16,8 +16,16 @@ plugins/meu-jornal/
 
 - **period** (`tipo = "periodo"`): *how to read*. Which readings a book of that time needs and how to choose between
   them, word by word. Example: `pt-1870` distrusts an extra accent; `pt-1930` trusts the scan on accents.
-- **language** (`tipo = "lingua"`): the word key that aligns two spellings of the same word, and the interface strings
-  of the generated pages.
+- **language** (`tipo = "lingua"`): the word key that aligns two spellings of the same word, the interface strings
+  of the generated pages (with the reasons of the hallucination guard, `[interface.revisao]`), and what the language
+  writes that the readers get wrong (`[leitura]`): whether money is written with the cifrão (`cifrao`), the unit
+  abbreviations whose dot is read as a hyphen (`unidades`, `unidades_sem_ponto`), the abbreviations whose «º» is read
+  as «*» (`ordinal_lido_asterisco`), the words after a hyphen that belong to the word before it (`cliticos`), the
+  letters no word ends in and the usual abbreviations, which keep their dot at the end of a contents line
+  (`fins_de_abreviatura`, `abreviaturas_de_indice`), the words and verbs that make a sentence of a would-be dictionary
+  entry (`palavras_de_frase`, `verbos_de_frase`, `abreviaturas_de_nome`), and the sense of Chinese letters as the start
+  of the word they replace (`dicas_cjk`); and how the emendas' reasons are joined in the caption (`[emendas] coda`,
+  `troca`). `base` leaves them all empty; `pt` fills them for Portuguese.
 - **collection** (`tipo = "coleccao"`): *how the work is laid out*. Columns and rules, how the book is bound for the 3D
   book, its shelf style, its bibliographic record, its list of numbers. Each collection declares its period:
   `herda = "pt-1930"`.

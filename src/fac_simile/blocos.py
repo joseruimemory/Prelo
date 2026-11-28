@@ -7,6 +7,7 @@ import difflib
 import re
 from typing import Any
 
+from .alucinacoes import MARCA_MODELO, sem_alucinacoes
 from .contexto import Contexto
 from .texto import palavras_simples, texto
 
@@ -92,7 +93,10 @@ def e_marca(b: dict) -> bool:
 
 
 def sem_marca(blocos: list[dict]) -> list[dict]:
-    blocos = [b for b in blocos if b.get("type") == "image" or not CONVERSA.search(texto(b.get("content", "")))]
+    # the model's marker in square brackets («[No text]») is not chatter: it goes on to the hallucination guard,
+    # which leaves it as a notice for review
+    blocos = [b for b in blocos if b.get("type") == "image" or not CONVERSA.search(texto(b.get("content", "")))
+              or re.fullmatch(MARCA_MODELO + r"\s*", texto(b.get("content", "")))]
     blocos = [dict(b, content=tirar_linhas_de_marca(b["content"])) if b.get("type") != "image" and "content" in b else b
               for b in blocos]
     return [b for b in blocos if not e_marca(b)]
@@ -156,6 +160,11 @@ def _com_leituras_e_emendas(pv: dict, pb: dict | None, ctx: Contexto) -> list[di
             x = dict(x, content=[dict(c, content=ctx.legendas_e[(n, i, k)]["texto"], emenda=ctx.legendas_e[(n, i, k)]["porque"])
                                  if (n, i, k) in ctx.legendas_e and isinstance(c, dict) else c
                                  for k, c in enumerate(x.get("content", []))])
+        # a block checked on the scan that the hallucination guard would take for invented (a quotation of Hamlet in
+        # English): it stays as read, and the guard does not look at it
+        if e and e.get("conferido"):
+            x = dict(x, conferido=e["porque"])
+            e = None
         if e and e.get("apagar"):
             continue          # a block that is not the book's (a former owner's signature taken for an engraving)
         if e and "tabela" in e:
@@ -168,7 +177,9 @@ def _com_leituras_e_emendas(pv: dict, pb: dict | None, ctx: Contexto) -> list[di
                                  emenda=e["porque"], estilo=e.get("estilo", "")))
             continue
         if e and "texto" in e:
-            fora.append(dict(x, content=[{"type": "text", "content": e["texto"]}], emenda=e["porque"], italico=True))
+            # «tipo» changes the block's type (the items «b) Nos terrenos leves…» MinerU gave as titles are text)
+            fora.append(dict(x, type=e.get("tipo", x["type"]), content=[{"type": "text", "content": e["texto"]}],
+                             emenda=e["porque"], italico=True))
             continue
         if e:
             fora.append(dict(x, type="index", content=[{"type": "text", "content": l} for l in e["linhas"]], emenda=e["porque"]))
@@ -198,7 +209,7 @@ def _com_leituras_e_emendas(pv: dict, pb: dict | None, ctx: Contexto) -> list[di
 
 
 def blocos_da_pagina(pv: dict, pb: dict | None, ctx: Contexto) -> list[dict]:
-    """The blocks of one page, read, chosen, emended and cleaned."""
+    """The blocks of one page, read, chosen, emended and cleaned, with what the model invented set aside."""
     bl = sem_cabeca_repetida(desdobrar(_com_leituras_e_emendas(pv, pb, ctx)))
     ctx.marcas[pv["page_idx"]] = [b["bbox"] for b in bl if e_marca(b)]
-    return sem_marca(bl)
+    return sem_alucinacoes(sem_marca(bl), pv["page_idx"] + 1, ctx)

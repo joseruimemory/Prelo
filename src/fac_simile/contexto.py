@@ -29,6 +29,10 @@ class Contexto:
     legendas_vision: dict[int, list] = field(default_factory=dict)
     marcas: dict[int, list] = field(default_factory=dict)        # watermark boxes per page index
     revisao: list[dict] = field(default_factory=list)            # differences left for a person to decide
+    alucinacoes: dict[int, list] = field(default_factory=dict)   # what the model invented, per page (alucinacoes.py)
+    cifroes: list[dict] = field(default_factory=list)            # the cifrões read as commas, changed or left (cifrao.py)
+    volumes: dict[int, Any] = field(default_factory=dict)        # page -> (volume, year), from the «volumes» hook
+    estilo: dict[str, Any] = field(default_factory=dict)         # the book's own style (estilo.json)
     pagina_atual: int = 0
     leitor: str = "mineru"          # who made the base reading: «mineru», «apple-vision», «texto» (the given text)
     segunda: str | None = None      # the second reading the period's rule weighs against it: «basico», «apple-vision»
@@ -41,6 +45,14 @@ class Contexto:
                 return self.cadeia.opcao(caminho, omissao)
             v = v[parte]
         return v
+
+    def ano_da_pagina(self, n: int) -> int | None:
+        """The year of page ``n``: its volume's (a PDF may hold two), else the book's (``[referencia] ano``)."""
+        v = self.volumes.get(n) if self.volumes else None
+        if v and str(v[1])[:4].isdigit():
+            return int(str(v[1])[:4])
+        ano = str(self.livro.secao("referencia").get("ano", ""))[:4]
+        return int(ano) if ano.isdigit() else None
 
     def texto_ui(self, chave: str, **kw: Any) -> str:
         """An interface string from the language plugin («interface» table), formatted."""
@@ -59,6 +71,8 @@ class Contexto:
         ctx.notas = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
         f = livro.dados_do_livro("fotografias.json")
         ctx.fotos = set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
+        f = livro.dados_do_livro("estilo.json")
+        ctx.estilo = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         if livro.cache_vision.exists():
             ctx.vision = json.loads(livro.cache_vision.read_text(encoding="utf-8"))
         return ctx

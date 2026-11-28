@@ -8,6 +8,9 @@ replaces, and says why. The emendas stay with the book, never in a plugin.
     {"pagina": 7, "caixa": [x0, y0, x1, y1], "texto": "…", "tipo": "text", "porque": "…"}   a block the reader missed
     {"pagina": 7, "caixa": […], "tipo": "pontos", "passo": 0.012, "porque": "…"}       a printed line of dots, its step
     {"pagina": 9, "bloco": 2, "legenda": 1, "texto": "…", "porque": "…"}    the caption (piece 1) of an engraving or table
+    {"pagina": 5, "bloco": 1, "texto": "…", "tipo": "text", "porque": "…"} the text, and the block's type changed
+    {"pagina": 6, "bloco": 2, "conferido": true, "porque": "…"}            checked on the scan: kept as read, and the
+                                                                          hallucination guard leaves it alone
 
 In ``texto``, ``*this*`` is italic and ``**this**`` bold; in a contents list, an empty line is a space."""
 from __future__ import annotations
@@ -59,8 +62,8 @@ def verificar(pasta: Path, a) -> None:
         if "bloco" in e:
             if e["bloco"] >= len(paginas[e["pagina"]].get("blocks", [])):
                 print(f"{quem}: no block {e['bloco']}"); erros += 1
-            if not any(x in e for x in ("texto", "linhas", "tabela", "apagar")):
-                print(f"{quem}: says neither texto, linhas, tabela nor apagar"); erros += 1
+            if not any(x in e for x in ("texto", "linhas", "tabela", "apagar", "conferido")):
+                print(f"{quem}: says neither texto, linhas, tabela, apagar nor conferido"); erros += 1
         elif "caixa" not in e:
             print(f"{quem}: a new block needs a «caixa»"); erros += 1
     print(f"{len(em)} emendas, {erros} problems")

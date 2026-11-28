@@ -6,6 +6,34 @@ descricao = "Portuguese: the word key that aligns old and modern spellings, and 
 [lingua]
 codigo = "pt"
 
+# what Portuguese books write that the readers get wrong
+[leitura]
+cifrao = true           # réis and escudos: «15$000», «12.000$00»
+unidades = ["kilog", "kilogr", "kil", "lit", "litr", "pag", "gr", "grs", "hect", "hectol", "alq", "arr", "rs", "cent", "met"]
+unidades_sem_ponto = ["kilog", "kilogr"]
+ordinal_lido_asterisco = ["Cast"]       # «Cast.º-Branco»
+cliticos = ["se", "lhe", "lhes", "o", "a", "os", "as", "me", "te", "nos", "vos", "lo", "la", "los", "las", "no", "na", "nas",
+            "ha", "hia", "hão", "ia", "emos", "ei", "ás", "á"]
+fins_de_abreviatura = "bcdfghjkpqtvwy"
+abreviaturas_de_indice = ["rs", "alq", "alqs", "kils", "lits", "grs", "arrs", "pes", "ps"]
+palavras_de_frase = ["Os", "As", "O", "A", "E", "É", "Fam", "Existem", "Existe", "Ha", "Há", "Esta", "Este", "Estas", "Estes", "Tambem",
+                     "Também", "No", "Na", "Nos", "Nas", "Em", "Vegeta", "Segundo", "Primeira", "Primeiro", "Dos", "Das", "Do", "Da", "De",
+                     "Pela", "Pelo", "Uma", "Um", "Quando", "Mas", "Se", "Com", "Por", "Outra", "Outro", "Cresce", "Chamam", "Dá", "Dão",
+                     "Ella", "Elle", "Ellas", "Elles", "Isto", "Isso", "Aquelle", "Aquella", "Aquelles", "Aquellas", "Esse", "Essa", "Neste",
+                     "Nesta", "N'este", "N'esta", "D'este", "D'esta", "Cujo", "Cuja", "Seu", "Sua", "Seus", "Suas", "Que", "Assim", "Ainda",
+                     "Alguns", "Algumas", "Muitos", "Muitas", "Varias", "Varios", "Pode", "Podem", "Serve", "Servem", "Todo", "Toda", "Todos",
+                     "Todas", "Ao", "Aos", "Á", "À", "Às", "Ás", "Desta", "Deste", "Nem", "Porém", "Porque", "Sendo", "Foi", "São", "Tem",
+                     "Teem", "Vide", "Ver"]
+verbos_de_frase = ["é", "são", "foi", "foram", "tem", "teem", "têm", "serve", "servem", "chama", "chamam", "dá", "dão", "ha", "há"]
+abreviaturas_de_nome = ["S", "D", "Fr", "St", "Sto", "Sta", "Sr", "Dr", "N", "Pe", "P", "Sn", "Snr"]
+# 创建 is «create» (Portuguese «cr…»: «creação»), 効 «effect» («ef…»: «effeito»)
+dicas_cjk = { "创建" = "cr", "創建" = "cr", "创" = "cr", "創" = "cr", "効" = "ef", "效" = "ef" }
+
+# the emendas' reasons in the caption: the remark they share, and the shape of one change («x» por «y»)
+[emendas]
+coda = '\s*\((?:depois de um (?:[a-zà-ÿ]+ )?verificador independente|a leitura conferida)[^()]*(?:\([^()]*\))?\)'
+troca = '«.*» por «.*»'
+
 [interface]
 pagina = "Página {n}"
 digitalizacao_da_pagina = "Digitalização da página {n}"
@@ -28,6 +56,32 @@ volume_so = "volume"
 indice_paginas = "As {total} páginas do PDF em fac-símile de texto, com as gravuras, os filetes e as notas. "
 indice_notas = "Com contorno verde, as páginas com notas."
 lida_pelo_vision = "Lida pelo Apple Vision (o leitor principal não a leu)"
+
+[interface.revisao]
+posto_de_parte = "Leitura posta de parte: {motivo}. Por rever na digitalização."
+inventado = "o modelo de leitura inventou texto num bloco ({motivo}), e não se mostra"
+por_conferir = "{motivo}: por conferir na digitalização (a guarda das alucinações)"
+por_rever = "Por rever:"
+formula_estragada = "uma fórmula que o MinerU leu com o LaTeX estragado, que fica em linha"
+marcador_bloco = "o modelo não leu este bloco e escreveu um marcador no lugar dele"
+marcador_parte = "o modelo não leu uma parte deste bloco e escreveu um marcador no lugar dela, que se tirou"
+marcador_tirado = "um marcador do modelo no meio do texto, tirado"
+demonstracao = "uma fórmula de demonstração inventada, sem uma palavra do livro"
+pagina_ilegivel = "o resto de uma página ilegível ou em branco, onde o modelo inventou texto"
+comentario = "um comentário do próprio modelo, em inglês"
+matematica = "uma frase de matemática em inglês"
+serie_anos = "uma série de anos inventada ({k} anos seguidos)"
+anos_depois = "anos muito depois do livro ({ano})"
+repeticao = "repetição maciça ({k} vezes a mesma sequência)"
+outro_alfabeto = "outro alfabeto num livro português"
+ingles = "texto em inglês num livro português"
+varios = "vários sinais de invenção: {sinais}"
+laco = "o modelo repetiu {k} palavras em laço, que se tiraram; o resto"
+cjk_inventado = "uma fórmula ou um sinal inventados com letras noutro alfabeto"
+cjk_tiradas = "letras noutro alfabeto tiradas do meio do texto"
+cjk_frase = "frase noutro alfabeto"
+cjk_rever = "o modelo meteu letras noutro alfabeto no meio do texto; tiraram-se"
+cifrao = "um cifrão talvez lido como vírgula ({lista}), que o Apple Vision não confirmou"
 
 [interface.tipos_de_nota]
 autor = "Nota do editor"

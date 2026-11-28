@@ -17,8 +17,8 @@ OUTRO_ALFABETO = re.compile(r"[⺀-鿿가-힯぀-ヿ]")
 
 def juntar_leituras(basico: str, visao: str, ctx) -> str:
     chave = lambda w: ctx.cadeia.chamar("chave_palavra", w)  # noqa: E731
-    a = re.findall(r"\w+|[^\w]+", sem_hifen(basico))
-    b = re.findall(r"\w+|[^\w]+", sem_hifen(visao))
+    a = re.findall(r"\w+|[^\w]+", sem_hifen(basico, ctx))
+    b = re.findall(r"\w+|[^\w]+", sem_hifen(visao, ctx))
     fora = []
     for op, i, j, k, l in difflib.SequenceMatcher(None, [chave(x) for x in a], [chave(x) for x in b], autojunk=False).get_opcodes():
         if op == "equal":

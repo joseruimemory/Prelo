@@ -37,6 +37,25 @@ def vision_linhas(n: int, pg, ctx: Contexto) -> list[dict]:
     return ctx.vision[str(n)]
 
 
+def vision_recorte(n: int, pg, bb: list[float], ctx: Contexto) -> list[dict]:
+    """The Apple Vision lines inside one box of the page only, read apart (on the whole page, Vision joins in one line
+    the lines of two columns at the same height), with their boxes back in fractions of the page; cached with the
+    page's reading under ``"<page>:<x0>,<y0>,<x1>,<y1>"``. Without Apple Vision, what the cache has, or nothing."""
+    chave = f"{n}:" + ",".join(f"{v:.3f}" for v in bb)
+    if chave not in ctx.vision:
+        if not apple_vision.disponivel():
+            return []
+        w, h = pg.get_size()
+        im = pg.render(scale=3000 / h).to_pil().convert("RGB")
+        x0, y0, x1, y1 = bb
+        X0, Y0, X1, Y1 = int(x0 * im.width), int(y0 * im.height), int(x1 * im.width), int(y1 * im.height)
+        fw, fh = (X1 - X0) / (3000 * w / h), (Y1 - Y0) / 3000
+        ls = apple_vision.ler_pil(im.crop((X0, Y0, X1, Y1)))
+        ctx.vision[chave] = [dict(l, bbox=[x0 + l["bbox"][0] * fw, y0 + l["bbox"][1] * fh, x0 + l["bbox"][2] * fw,
+                                           y0 + l["bbox"][3] * fh]) for l in ls]
+    return ctx.vision[chave]
+
+
 def _palavra(w: str, ctx: Contexto) -> bool:
     if ctx.vocab.get(w.lower(), 0) >= 2:
         return True

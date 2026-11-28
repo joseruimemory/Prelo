@@ -31,7 +31,7 @@ class Texto(unittest.TestCase):
 
     def test_formula_espacada_e_quimica(self):
         self.assertEqual(formula("C ^ {1 2} H ^ {1 0}"), "C^{12}H^{10}")
-        self.assertEqual(formula("2, 5 0 0"), "2, 500")
+        self.assertEqual(formula("2, 5 0 0"), "2,500")
         self.assertEqual(formula("x^2"), "x^{2}")
 
     def test_formula_quadro_e_sinais(self):

@@ -7,6 +7,7 @@ for the 3D book (``saidas/livro3d.py``)."""
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -14,23 +15,75 @@ from PIL import Image
 from .compor import Pagina
 from .contexto import Contexto
 from .notas import cartao
+from .texto import legivel
 
 SUBLINHADOS = ("\n  .subtitulo span { text-decoration: underline; text-decoration-thickness: .09em; "
                "text-underline-offset: .28em; }")
 # a book's own style (``estilo.json`` in the book): «legendas_redondas», the captions upright as on its paper (they
 # are italic by default, as in the periodical); «pontos_indice», the dot leaders of a contents page as printed, inked
-# dots spaced (by default a thin dotted line at 55 %, which on some booklets hardly shows)
-ESTILOS = {"legendas_redondas": "\n  .legenda span, .rodape span { font-style: normal; }",
-           "pontos_indice": ("\n  .indice .item b { border-bottom: 0; opacity: 1; height: .9em; transform: none; background-image: "
-                             "radial-gradient(circle, var(--tinta) .07em, transparent .085em); background-size: .5em .3em; "
-                             "background-repeat: repeat-x; background-position: left bottom; }")}
-
-
+# dots spaced (by default a thin dotted line at 55 %, which on some booklets hardly shows): true, or the dots' step in
+# em measured on the paper (true is 1.15 em); «titulos_redondos», titles and subtitles without bold, as printed (spaced
+# capitals of normal weight; what the paper has in bold is marked «**» in the emendas); «negrito_entradas» [first,
+# last], the dictionary entries in bold on those pages (see ``compor.entrada_a_negrito``)
 def estilo_do_livro(ctx: Contexto) -> str:
-    import json
-    f = ctx.livro.dados_do_livro("estilo.json")
-    e = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    return "".join(css for k, css in ESTILOS.items() if e.get(k))
+    e = ctx.estilo
+    passo = e.get("pontos_indice")
+    passo = 1.15 if passo is True else passo
+    return (("\n  .legenda span, .rodape span { font-style: normal; }" if e.get("legendas_redondas") else "")
+            + ("\n  .indice .item b { border-bottom: 0; opacity: 1; height: .9em; transform: none; background-image: "
+               "radial-gradient(circle, var(--tinta) .07em, transparent .085em);"
+               f" background-size: {passo}em .3em; background-repeat: repeat-x; background-position: left bottom; }}" if passo else "")
+            + ("\n  .titulo, .subtitulo { font-weight: 400; }" if e.get("titulos_redondos") else ""))
+
+
+def legenda(p: Pagina, ctx: Contexto) -> str:
+    """The caption under the text page: the reasons of the emendas, each said once, and what is left for review,
+    which shows only in review mode. Pieces of a reason («…; …») are said once; the changes under the same reason
+    are said under it once («reason: «x» por «y», «z» por «w»», by the language plugin's ``[emendas] troca``), and
+    what was changed is said as text, without the table tags of the cells; a closing remark the reasons share (the
+    plugin's ``[emendas] coda``, «(depois de um verificador independente…)») is said once, at the end, unless a
+    reason already says it; LaTeX quoted in a reason is said as it reads (``texto.legivel``)."""
+    ui = ctx.texto_ui
+    coda = ctx.opcao("emendas.coda", "")
+    troca = ctx.opcao("emendas.troca", "")
+    emendas = list(p.emendas)
+    codas: list[str] = []
+    if coda:
+        for x in emendas:
+            for c_ in re.findall(coda, x):
+                if c_.strip() not in codas:
+                    codas.append(c_.strip())
+        emendas = [re.sub(coda, "", x) for x in emendas]
+    em: list[str] = []
+    for x in emendas:
+        for q in re.split(r";\s+(?=[a-zà-ÿ«(])", x):
+            if q.strip() and q.strip() not in em:
+                em.append(q.strip())
+    rv: list[str] = []
+    for x in p.rever:
+        if x.strip() and x.strip() not in rv:
+            rv.append(x.strip())
+
+    def sem_tags(q: str) -> str:
+        if not re.search(r"</?(?:td|th|tr|table|tbody|thead)\b", q):
+            return q
+        q = re.sub(r"[ \t]{2,}", " ", re.sub(r"</?(?:td|th|tr|table|tbody|thead)\b[^>]*>", " ", q))
+        return re.sub(r"«\s+", "«", re.sub(r"\s+»(?=,|;|$| por)", "»", q))
+
+    juntos: dict[str, list[str]] = {}
+    for x in em:
+        x = sem_tags(x)
+        m_ = re.match(r"(.*?\S):\s+(" + troca + r")$", x, re.S) if troca else None
+        k_, v_ = (m_.group(1), m_.group(2)) if m_ else (x, None)
+        juntos.setdefault(k_, [])
+        if v_ and v_ not in juntos[k_]:
+            juntos[k_].append(v_)
+    em = [legivel(k_ + (": " + ", ".join(v_) if v_ else "")) for k_, v_ in juntos.items()]
+    codas = [c_ for c_ in codas if c_.strip("() ").split(" (")[0] not in " ".join(em)]
+    if em and codas:
+        em[-1] = em[-1] + " " + " ".join(codas)
+    return ((ui("emenda_a_mao") + html.escape("; ".join(em))) if em else "") + \
+           ((f' <span class="por-rever">· <b>{html.escape(ui("revisao.por_rever"))}</b> ' + html.escape("; ".join(rv)) + "</span>") if rv else "")
 
 
 def documento(titulo: str, topo: str, corpo: str, lingua: str = "pt", sublinhados: str = "", estilo: str = "") -> str:
@@ -66,6 +119,19 @@ def documento(titulo: str, topo: str, corpo: str, lingua: str = "pt", sublinhado
   .gravura {{ object-position: center; }}
   .linha {{ align-items: center; text-align: center; }}
   .linha span {{ text-align: center; }}
+  /* the short line of a list aligned on the left on paper */
+  .linha.esq, .linha.esq span {{ text-align: left; }}
+  /* the review marks only in review mode (?rever in the address): the reader never sees them; the notice in place of a
+     block the model invented, and the outline of a block to be checked */
+  .b.duvida, .por-rever {{ display: none; }}
+  .rever-modo .b.duvida {{ display: flex; border: 1px dashed #a2522f; color: #a2522f; font-family: -apple-system, system-ui, sans-serif !important; align-items: center; }}
+  .rever-modo .b.duvida span {{ font-size: 11px; text-align: center; }}
+  .rever-modo .b.rever {{ outline: 1px dashed #a2522f; outline-offset: 1px; }}
+  .rever-modo .por-rever {{ display: inline; }}
+  /* a table of columns aligned without rules (an emenda's «estilo»: "colunas"): the cells do not break, and the columns
+     after the first are centred */
+  .tabela.colunas td {{ white-space: nowrap; }} .tabela.colunas td:not(:first-child) {{ text-align: center; }}
+  .tabela td[align="left"] {{ text-align: left !important; }} .tabela td[align="center"] {{ text-align: center !important; }} .tabela td[align="right"] {{ text-align: right !important; }}
   .indice .item {{ display: flex; align-items: last baseline; }}
   .indice .item i {{ font-style: normal; flex: 0 1 auto; padding-left: 1.2em; text-indent: -1.2em; text-align: left; }}
   .indice .item em {{ white-space: nowrap; }}
@@ -129,7 +195,8 @@ def documento(titulo: str, topo: str, corpo: str, lingua: str = "pt", sublinhado
 // column), as on a composed page; a block printed smaller keeps its own. Captions next to an engraving get a
 // readable size (up to 80 % of the running text), the engraving giving up height down to 60 %.
 function cabe(el, px) {{ el.style.fontSize = px + "px"; return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1; }}
-function maior(el) {{ let a = 3, b = 80; while (b - a > 0.25) {{ const m = (a + b) / 2; if (cabe(el, m)) a = m; else b = m; }} return a; }}
+// the ceiling of the type follows the box: with a fixed 80 px, the HD sheets (2200 wide) had their large titles small
+function maior(el) {{ let a = 3, b = Math.max(80, el.clientHeight * 1.5); while (b - a > 0.25) {{ const m = (a + b) / 2; if (cabe(el, m)) a = m; else b = m; }} return a; }}
 function compor() {{
   document.querySelectorAll(".deitada").forEach(d => {{ const r = d.firstElementChild; r.style.width = d.clientHeight + "px"; r.style.height = d.clientWidth + "px"; }});
   document.querySelectorAll(".folha").forEach(f => {{
@@ -195,6 +262,7 @@ function legendas(f, tam) {{
     leg.forEach(el => {{ el.style.overflow = "visible"; el.dataset.legenda = escolha.px.toFixed(2); }});
   }});
 }}
+if (/[?&]rever(=|&|$)/.test(location.search)) document.documentElement.classList.add("rever-modo");   // review mode
 document.fonts.ready.then(compor);
 const flutua = document.createElement("div"); flutua.className = "flutua"; document.body.appendChild(flutua);
 document.querySelectorAll("mark.ancora").forEach(m => {{
@@ -215,7 +283,7 @@ def secao(p: Pagina, ctx: Contexto) -> str:
     difs = "".join(f"<li><s>{html.escape(a)}</s> → {html.escape(b)}</li>" for a, b in p.pares[:14])
     fonte = ctx.livro.fonte or ctx.opcao("fonte", "")
     leitor = ctx.opcao("leitor_rotulo", "") or ui(f"leitor_{ctx.leitor.replace('-', '_')}")
-    emenda = (ui("emenda_a_mao") + html.escape(" ".join(p.emendas))) if p.emendas else ""
+    emenda = legenda(p, ctx)
     notas = ('<div class="notas">' + "".join(cartao(k, ctx) for k in p.notas) + "</div>") if p.notas else ""
     camada = ctx.opcao("camada_rotulo", "") or fonte
     difs_html = (f'<details><summary>{ui("diferencas", camada=camada, leitor=leitor, k=len(p.pares), n=p.palavras)}</summary>'

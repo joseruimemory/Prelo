@@ -7,13 +7,15 @@ The collection plugin says how the book is bound (``[livro3d]`` in its profile):
 the pages are re-imposed at the cover's proportion with equal margins (booklets scanned by the leaf), and so on."""
 from __future__ import annotations
 
+import contextlib
 import html
 import json
 import os
+import platform
 import re
 import shutil
+import signal
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 from urllib.parse import quote
@@ -23,6 +25,11 @@ from PIL import Image, ImageFilter
 
 from ..contexto import Contexto
 from ..imagens import a_cores
+
+try:
+    import fcntl                # the lock on the profile (POSIX); elsewhere each run goes without it
+except ImportError:            # pragma: no cover
+    fcntl = None
 
 CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
            "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -51,41 +58,102 @@ def _chrome(*args: str) -> list[str]:
     return [chrome(), "--headless=new", "--disable-gpu", *sem_caixa, *args]
 
 
+# --- the browser: one fixed profile and one fixed work file, reused ----------------------------------------------
+# A new browser profile per run, thrown away afterwards, piles up thousands of folders (in a trash, or on a slow disk
+# where each one takes minutes); two headless browsers on one profile lock up. So there is one profile and one work
+# file, both in the user's cache, reused and overwritten in place, and a lock gives each photograph its turn on them.
+# Each photograph has a hard ceiling (60 s): the browser runs in its own process group, and past the ceiling the whole
+# group is killed, with whatever still holds the profile; a browser without a ceiling once ran 52 minutes on one page.
+TECTO = 60
+
+
+def _cache() -> Path:
+    base = os.environ.get("XDG_CACHE_HOME") or (Path.home() / "Library" / "Caches" if platform.system() == "Darwin"
+                                                else Path.home() / ".cache")
+    return Path(base) / "fac-simile"
+
+
+def perfil_chrome() -> Path:
+    """The browser profile, fixed and reused (``FACSIMILE_CHROME_PERFIL`` to put it elsewhere)."""
+    p = Path(os.environ.get("FACSIMILE_CHROME_PERFIL") or (_cache() / "chrome-perfil"))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def trabalho() -> Path:
+    """The folder of the one work file the browser opens, overwritten in place for each page."""
+    p = _cache() / "trabalho"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+@contextlib.contextmanager
+def vez_do_chrome():
+    """The turn on the profile and on the work file (another run waits for it)."""
+    perfil = perfil_chrome()
+    with open(perfil.parent / (perfil.name + ".trinco"), "w") as trinco:
+        if fcntl:
+            fcntl.flock(trinco, fcntl.LOCK_EX)
+        try:
+            yield perfil
+        finally:
+            if fcntl:
+                fcntl.flock(trinco, fcntl.LOCK_UN)
+
+
+def correr_chrome(args: list[str], perfil: Path, tentativas: int = 3, tecto: int = TECTO) -> str:
+    """Runs the headless browser with the fixed profile, under the hard ceiling, trying again if it locks up; its
+    standard output (for ``--dump-dom``), or "" if every try ran past the ceiling."""
+    for _ in range(tentativas):
+        p = subprocess.Popen(_chrome(f"--user-data-dir={perfil}", *args), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                             text=True, start_new_session=True)
+        try:
+            out, _ = p.communicate(timeout=tecto)
+            return out or ""
+        except subprocess.TimeoutExpired:
+            print(f"  the browser ran past {tecto} s: killed, and tried again", flush=True)
+            with contextlib.suppress(ProcessLookupError, PermissionError, AttributeError):
+                os.killpg(p.pid, signal.SIGKILL)
+            subprocess.run(["pkill", "-9", "-f", f"user-data-dir={perfil}"], capture_output=True)
+            p.communicate()
+    return ""
+
+
 # --- the pages as images ------------------------------------------------------------------------------------------
-ESTILO_FOLHA = """<base href="../"><style>
+# what the sheet of the 3D book leaves out of the page: everything but the sheet, and the review marks (the notice in
+# place of what the model invented, the outline of a block to be checked), which a reader never sees
+ESTILO_FOLHA = """<base href="{base}"><style>
 header, nav, h2, .par > figure:first-child, figcaption, details, .notas, .flutua { display: none !important; }
 html, body { margin: 0 !important; background: #f4ecd8 !important; overflow: hidden !important; }
 section { max-width: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; }
 .par { display: block !important; } .folha { box-shadow: none !important; }
 mark.ancora { border: 0 !important; } mark.ancora::after { display: none !important; }
+.b.duvida { display: none !important; } .b.rever { outline: 0 !important; }
 </style>"""
 
 
+def _base(fac: Path) -> str:
+    """The facsimile folder as the work file's base: the images and the rest are read from there."""
+    return "file://" + quote(str(fac.resolve())) + "/"
+
+
 def folhas(fac: Path, saida: Path, a: int, b: int, largura: int = 1100) -> None:
-    """Only the text sheet of each facsimile page, at the given width, photographed by headless Chrome. Each run has
-    its own browser profile (two headless Chromes on one profile lock up), and a page that locks up is tried again."""
+    """Only the text sheet of each facsimile page, at the given width, photographed by headless Chrome, through the
+    one work file and the one profile (see above)."""
     saida.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="fac-simile-chrome-") as perfil, \
-            tempfile.TemporaryDirectory(prefix="_folhas-", dir=fac) as tmp_s:
-        tmp = Path(tmp_s)
-        for n in range(a, b + 1):
-            src = fac / f"p{n:03d}.html"
-            if not src.exists():
-                continue
-            h = src.read_text(encoding="utf-8")
-            ratio = float(re.search(r"aspect-ratio:([\d.]+)", h)[1])
-            f = tmp / f"p{n:03d}.html"
-            f.write_text(h.replace("</head>", ESTILO_FOLHA + "</head>", 1), encoding="utf-8")
-            png = saida / f"p{n:03d}.png"
-            for _ in range(3):
-                try:
-                    subprocess.run(_chrome("--hide-scrollbars", "--virtual-time-budget=8000",
-                                    f"--user-data-dir={perfil}", f"--window-size={largura},{round(largura / ratio)}",
-                                    f"--screenshot={png}", "file://" + quote(str(f))), capture_output=True, timeout=120)
-                    break
-                except subprocess.TimeoutExpired:
-                    subprocess.run(["pkill", "-f", f"user-data-dir={perfil}"])
-            print(f"  sheet {n} ({largura} px)", flush=True)
+    f = trabalho() / "folha.html"
+    for n in range(a, b + 1):
+        src = fac / f"p{n:03d}.html"
+        if not src.exists():
+            continue
+        h = src.read_text(encoding="utf-8")
+        ratio = float(re.search(r"aspect-ratio:([\d.]+)", h)[1])
+        png = saida / f"p{n:03d}.png"
+        with vez_do_chrome() as perfil:
+            f.write_text(h.replace("</head>", ESTILO_FOLHA.replace("{base}", _base(fac)) + "</head>", 1), encoding="utf-8")
+            correr_chrome(["--hide-scrollbars", "--virtual-time-budget=8000", f"--window-size={largura},{round(largura / ratio)}",
+                           f"--screenshot={png}", "file://" + quote(str(f))], perfil)
+        print(f"  sheet {n} ({largura} px)", flush=True)
 
 
 # --- re-imposing booklet pages ------------------------------------------------------------------------------------
@@ -105,12 +173,15 @@ def _mancha(im):
 
 
 def paginar(pasta: Path, a: int, b: int, papel: str | None = None, proporcao: float | None = None,
-            margens: tuple[float, float, float] = (0.12, 0.085, 0.075)) -> None:
+            margens: tuple[float, float, float] = (0.12, 0.085, 0.075), mancha_gravuras: bool = False) -> None:
     """Pages cut from double leaves have unequal margins. As in a printing house: the text block of each page is
     measured and set on a page of fixed size (1100 wide), with the same inner margin at the spine, the same outer
     margin and the same top; narrow blocks (titles, chapter ends) are centred; even pages are on the left. Each page
     of running text gets its own scale, so the text block has the same width on all. The «+» boxes and the note boxes
-    follow. ``papel`` tints the page (each channel multiplied by the ratio of the new paper to the old)."""
+    follow. ``papel`` tints the page (each channel multiplied by the ratio of the new paper to the old).
+    ``mancha_gravuras`` (``[livro3d] mancha_gravuras``): the text block grows to hold the box of every engraving
+    (``ampliadas-orig.json``), for books whose photographs have a light sky with no ink, which fell outside the block
+    and was cut from the composed page."""
     INTERIOR, EXTERIOR, TOPO = margens
     cor = (np.array([int(papel[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32) / np.array(PAPEL, dtype=np.float32)) if papel else None
     tingir = (lambda im: im) if cor is None else (lambda im: Image.fromarray(np.clip(np.asarray(im, dtype=np.float32) * cor, 0, 255).astype(np.uint8)))
@@ -126,6 +197,16 @@ def paginar(pasta: Path, a: int, b: int, papel: str | None = None, proporcao: fl
     if not fontes:
         return
     manchas = {n: _mancha(im) for n, im in fontes.items()}
+    if mancha_gravuras:
+        ao = pasta / "ampliadas" / "ampliadas-orig.json"
+        gr = json.loads(ao.read_text()) if ao.exists() else {}
+        for n, im in fontes.items():
+            for g in gr.get(str(n), []):
+                bx0, by0, bx1, by1 = g["bbox"]
+                w_, h_ = im.size
+                caixa = (max(0, round(bx0 * w_)), max(0, round(by0 * h_)), min(w_, round(bx1 * w_)), min(h_, round(by1 * h_)))
+                m = manchas[n]
+                manchas[n] = caixa if not m else (min(m[0], caixa[0]), min(m[1], caixa[1]), max(m[2], caixa[2]), max(m[3], caixa[3]))
     larguras = sorted(m[2] - m[0] for m in manchas.values() if m)
     if not larguras:
         return
@@ -291,7 +372,10 @@ def pesquisa(fac: Path, a: int, b: int) -> dict:
         t = h[i:j if j > 0 else None]
         t = re.sub(r"<(style|script)[^>]*>.*?</\1>", " ", t, flags=re.S)
         t = re.sub(r"<aside.*?</aside>", " ", t, flags=re.S)
+        t = re.sub(r'<div class="b duvida"[^>]*>.*?</div>', " ", t, flags=re.S)   # the review notice is not the book's text
         t = re.sub(r"</(div|p|span)>", " ", t)
+        # the name and the number of a contents line, the cells of a table and the line breaks stay apart («kilog50»)
+        t = re.sub(r"</(td|th|li|tr)>|<b></b>|<br\s*/?>", " ", t)
         t = html.unescape(re.sub(r"<[^>]+>", "", t))
         textos[n] = re.sub(r"\s+", " ", t).strip()
     return textos
@@ -315,20 +399,18 @@ addEventListener("load", async () => {
 def notas_livro(fac: Path) -> dict:
     """For each facsimile page with notes, where each anchor is on the sheet (0 to 1) and the note's card."""
     resultado = {}
-    with tempfile.TemporaryDirectory(prefix="_notas-", dir=fac) as tmp_s:
-        tmp = Path(tmp_s)
-        for src in sorted(fac.glob("p[0-9][0-9][0-9].html")):
-            h = src.read_text(encoding="utf-8")
-            if 'class="ancora' not in h:
-                continue
-            n = int(src.stem[1:])
-            f = tmp / src.name
-            f.write_text(h.replace("</head>", '<base href="../">' + MEDIR + "</head>", 1), encoding="utf-8")
-            dom = subprocess.run(_chrome("--virtual-time-budget=8000", "--window-size=1400,2000",
-                                  "--dump-dom", "file://" + quote(str(f))), capture_output=True, text=True, timeout=120).stdout
-            m = re.search(r'<pre id="medidas">(.*?)</pre>', dom, re.S)
-            if m:
-                resultado[n] = json.loads(html.unescape(m[1]))
+    f = trabalho() / "notas.html"
+    for src in sorted(fac.glob("p[0-9][0-9][0-9].html")):
+        h = src.read_text(encoding="utf-8")
+        if 'class="ancora' not in h:
+            continue
+        n = int(src.stem[1:])
+        with vez_do_chrome() as perfil:
+            f.write_text(h.replace("</head>", f'<base href="{_base(fac)}">' + MEDIR + "</head>", 1), encoding="utf-8")
+            dom = correr_chrome(["--virtual-time-budget=8000", "--window-size=1400,2000", "--dump-dom", "file://" + quote(str(f))], perfil)
+        m = re.search(r'<pre id="medidas">(.*?)</pre>', dom, re.S)
+        if m:
+            resultado[n] = json.loads(html.unescape(m[1]))
     return resultado
 
 
@@ -412,8 +494,9 @@ def montar(ctx: Contexto, fac: Path, mj: dict, pdf_path: Path, total: int, pdf) 
             _pagina_pdf(pdf, int(str(cfg["guarda"]).split(":")[1]), 1100).save(lv / "guarda.jpg", quality=90)
             ficha.update({"guarda": "guarda.jpg", "verso": "guarda.jpg"})
     ficha.update({"primeira": a, "ultima": z, "texto": "../fac-simile/p{n}.html", "versao": int(time.time())})
+    mancha = bool(ctx.opcao("livro3d.mancha_gravuras", False))
     if cfg.get("paginar"):
-        paginar(lv, a, z, ctx.opcao("livro3d.papel", None), ficha.get("proporcao_capa"))
+        paginar(lv, a, z, ctx.opcao("livro3d.papel", None), ficha.get("proporcao_capa"), mancha_gravuras=mancha)
     with open(lv / "pesquisa.json", "w") as fh:
         json.dump(pesquisa(fac, a, z), fh, ensure_ascii=False)
     if cfg.get("colunas", False):
@@ -428,7 +511,7 @@ def montar(ctx: Contexto, fac: Path, mj: dict, pdf_path: Path, total: int, pdf) 
         with open(lv / "notas.json", "w") as fh:
             json.dump(notas_livro(fac), fh, ensure_ascii=False, indent=1)
         if cfg.get("paginar"):
-            paginar(lv, a, z, ctx.opcao("livro3d.papel", None), ficha.get("proporcao_capa"))
+            paginar(lv, a, z, ctx.opcao("livro3d.papel", None), ficha.get("proporcao_capa"), mancha_gravuras=mancha)
     for k in ("indice", "papel", "proveniencia"):
         if ctx.opcao(f"livro3d.{k}", None) is not None:
             ficha[k] = ctx.opcao(f"livro3d.{k}")

@@ -67,4 +67,6 @@ emendas = "emendas-revistas.json"       # (emendas, notas, italicos, negritos, f
 The book's own files, beside the manifest: `emendas.json`, `correccoes.tsv`, `italicos.json`, `negritos.json`,
 `fotografias.json`, `notas.json` ([stages.md](stages.md), stage 4), and `estilo.json`, the book's own style:
 `{"legendas_redondas": true}` sets the captions upright, as on its paper (they are italic by default, as in the
-periodical), and `{"pontos_indice": true}` draws the dot leaders of a contents page as printed, inked dots spaced.
+periodical); `{"pontos_indice": true}` draws the dot leaders of a contents page as printed, inked dots spaced (or
+the dots' step in em, measured on the paper: `1.15`); `{"titulos_redondos": true}` sets titles and subtitles without
+bold; `{"negrito_entradas": [first, last]}` sets the entries of a dictionary in bold on those pages.
