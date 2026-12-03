@@ -345,6 +345,49 @@ def formulas_em_linha(m: dict | None, motivo: str = "a formula read with broken 
         p["blocks"] = [marcar(andar(b)) if b.get("type") != "equation" else b for b in p.get("blocks", [])]
 
 
+def cifrao_seccao(v: str, tabela: bool = False) -> str:
+    """The cifrão read «§» by MinerU («68§600», «2§800, 2§900», «4:000§000»), changed as the «φ» is, only where the
+    shape proves an amount: the «§» glued to a digit before (or to a digit and a stray comma, «12,§000») and to exactly
+    three digits after, or, with no digit before, in a price column. A section sign of a law or an article («art. 20 §
+    4.º», «L. 1 § 41», «§ unico») has spaces and stays. A run of digits with more than one «§» is a table whose columns
+    were read glued together («27§76740§61351§531»): where each amount ends is unknown, so the run stays as read. The
+    cifrão is written «$», as for the «φ» (a «\\$» would count one letter more and turn a short display line into a
+    paragraph), except in a text with LaTeX signs («\\», «^», «_»), where it is «\\$», so that two cifrões are never
+    taken for the ends of a «$…$» formula (:func:`formulas_em_linha`). In a table body (``tabela``) a cifrão between
+    digits is «$», as MinerU writes a cifrão it reads well there; one with no digit before is always «\\$»."""
+    if "§" not in v:
+        return v
+    cif = "\\$" if not tabela and re.search(r"[\\^_]", v) else "$"
+
+    def troca(m: re.Match) -> str:
+        r = m.group(0)
+        if r.count("§") > 1:
+            return r
+        r = re.sub(r"(?<=\d),§(?=\d{3}(?!\d))", lambda _: cif, r)        # «12,§000»: the comma is not on paper
+        return re.sub(r"(?<=\d)§(?=\d{3}(?!\d))", lambda _: cif, r)
+    v = re.sub(r"[\d.,:§]*\d,?§\d[\d.,:§]*", troca, v)
+    # an amount under a thousand réis has no digit before the sign: only in a price column, after dot leaders or at the
+    # start of a table cell («1 fogueiro.... §720», «<td>§440 reis»); always «\\$», since a lone «$» with no digit
+    # before is taken for LaTeX's and dropped (:func:`expoentes`)
+    return re.sub(r"(?:(?<=\.\.)|(?<=\.\. )|(?<=<td>))§(?=\d{3}(?![\d§]))", lambda _: "\\$", v)
+
+
+def cifrao_seccao_formula(c: list) -> list:
+    """The cifrão read «§» as a formula of its own inside the text («3» + «^{§}» + «360 réis», which showed as
+    «3<sup>§</sup>360»): an «equation_inline» piece that is only the «§», between a text that ends in a digit and one
+    that starts with exactly three, is the cifrão, and becomes text."""
+    fora = list(c)
+    for i in range(1, len(fora) - 1):
+        x, a, d = fora[i], fora[i - 1], fora[i + 1]
+        if (isinstance(x, dict) and x.get("type") == "equation_inline"
+                and re.fullmatch(r"\s*\^?\s*\{?\s*§\s*\}?\s*", str(x.get("content", "")))
+                and isinstance(a, dict) and isinstance(a.get("content"), str) and re.search(r"\d$", a["content"])
+                and isinstance(d, dict) and isinstance(d.get("content"), str)
+                and re.match(r"\d{3}(?!\d)", d["content"])):
+            fora[i] = dict(x, type="text", content="$")
+    return fora
+
+
 def limpar_leitura(m: dict | None, ctx: Any = None) -> None:
     """What MinerU leaves in the text that is not the book's, undone once, on entry, in every reading:
 
@@ -355,10 +398,10 @@ def limpar_leitura(m: dict | None, ctx: Any = None) -> None:
     - a word glued to the number after it (:func:`descolado`);
     - a «*» between two letters, a speck («regular*andamento»): a space.
 
-    From the language plugin's profile: the cifrão read «φ» between digits (``[leitura] cifrao``); the unit
-    abbreviations that take the dot read as a hyphen (``unidades``, :func:`abreviaturas`); the abbreviations whose
-    ordinal sign is read as «*», with what they become (``ordinal_lido_asterisco``, a table: in ``pt``, ``Cast =
-    ".º-"``, so «Cast.*-Branco» is «Cast.º-Branco»)."""
+    From the language plugin's profile: the cifrão read «φ» or «§» between digits (``[leitura] cifrao``,
+    :func:`cifrao_seccao`); the unit abbreviations that take the dot read as a hyphen (``unidades``,
+    :func:`abreviaturas`); the abbreviations whose ordinal sign is read as «*», with what they become
+    (``ordinal_lido_asterisco``, a table: in ``pt``, ``Cast = ".º-"``, so «Cast.*-Branco» is «Cast.º-Branco»)."""
     cifrao = bool(opcao(ctx, "leitura.cifrao", False))
     unidades = list(opcao(ctx, "leitura.unidades", []))
     sem_ponto = list(opcao(ctx, "leitura.unidades_sem_ponto", []))
@@ -368,13 +411,15 @@ def limpar_leitura(m: dict | None, ctx: Any = None) -> None:
 
     def andar(c: Any) -> Any:
         if isinstance(c, list):
-            return [andar(x) for x in c]
+            return [andar(x) for x in (cifrao_seccao_formula(c) if cifrao else c)]
         if not isinstance(c, dict):
             return c
         v = c.get("content")
         if isinstance(v, str):
             if cifrao and ("φ" in v or "ϕ" in v):
                 v = re.sub(r"(?<=\d)[φϕ](?=\d{3}(?!\d))", "$", v)
+            if cifrao and "§" in v:
+                v = cifrao_seccao(v, tabela=c.get("type") == "table_body")
             if c.get("type") == "table_body" and re.search(r"\\+\s*</t[dh]>", v):
                 v = re.sub(r"\s*\\+(?=\s*</t[dh]>)", "", v)
             if "\\ " in v and "\\begin" not in v:

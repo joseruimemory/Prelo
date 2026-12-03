@@ -12,6 +12,7 @@ replaces, and says why. The emendas stay with the book, never in a plugin.
     {"pagina": 6, "bloco": 2, "conferido": true, "porque": "…"}            checked on the scan: kept as read, and the
                                                                           hallucination guard leaves it alone
     {"pagina": 2, "bloco": 7, "texto": "…", "corrido": true, "porque": "…"} a paragraph, however short (not a display line)
+    {"pagina": 2, "bloco": 7, "texto": "…", "caixa": [x0, y0, x1, y1], "porque": "…"} the text, in another box
 
 A title or subtitle emended with line breaks («…\\n…») keeps them, as on paper, and its letter shrinks to fit.
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.3 — 2026-12-03
+
+### Added
+
+- An emenda of a block's text may give `"caixa"`: the block's box changes too (a line whose box, as read, began at
+  the paragraph indent, which the composer's indent then doubled).
+
+### Fixed
+
+- The cifrão read «§» by MinerU («68§600», «4:000§000», in some 180 pages of the Archivo Rural and the Jornal de
+  Horticultura Pratica) is the cifrão again, for a language with `[leitura] cifrao`, as the «φ» already was: only
+  where the shape proves an amount (glued to a digit before and to exactly three digits after). A section sign with
+  spaces («art. 20 § 4.º») stays, and so does a run of glued table columns with more than one «§», where the amounts
+  cannot be told apart. A «§» that MinerU read as a formula of its own between the digits («3» + «^{§}» + «360
+  réis», shown as «3<sup>§</sup>360») is the cifrão too, and so are «12,§000» (a stray comma that is not on paper)
+  and an amount under a thousand réis with no digit before the sign, in a price column (after dot leaders or at the
+  start of a table cell: «1 fogueiro.... §720»).
+
 ## 0.2.2 — 2026-12-03
 
 ### Added

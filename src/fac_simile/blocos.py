@@ -187,9 +187,11 @@ def _com_leituras_e_emendas(pv: dict, pb: dict | None, ctx: Contexto) -> list[di
         if e and "texto" in e:
             # «tipo» changes the block's type (the items «b) Nos terrenos leves…» MinerU gave as titles are text)
             # «corrido»: true makes it a paragraph, however short (59 letters over two printed lines were set as a
-            # centred display line)
+            # centred display line); «caixa» changes its box (a line whose read box began at the indent, which the
+            # paragraph's indent then doubled)
             fora.append(dict(x, type=e.get("tipo", x["type"]), content=[{"type": "text", "content": e["texto"]}],
-                             emenda=e["porque"], italico=True, **({"corrido": True} if e.get("corrido") else {})))
+                             emenda=e["porque"], italico=True, **({"corrido": True} if e.get("corrido") else {}),
+                             **({"bbox": e["caixa"]} if "caixa" in e else {})))
             continue
         if e:
             fora.append(dict(x, type="index", content=[{"type": "text", "content": l} for l in e["linhas"]], emenda=e["porque"]))

@@ -56,7 +56,8 @@ Before that, on entry, what MinerU leaves in every reading that is not the book'
 number after it («kilog260»), a speck read as «*» between two letters; and, from the language plugin's lists
 (`[leitura]` in its profile), the unit abbreviations whose dot was read as a hyphen («kilog- 50» is «kilog. 50»), the
 «º» of an abbreviation read as «*» («Cast.º-Branco») and, for a language that writes money with the cifrão, the
-cifrão read as «φ» between digits.
+cifrão read as «φ» or «§» between digits, or as a formula of its own between the digits («68§600»; a «§» with
+spaces, «art. 20 § 4.º», is a section sign and stays).
 
 **The hallucination guard** (`alucinacoes.py`). MinerU's vision model does not say when it could not read a page: it
 invents. A block whose text has the shape of an invention (the model's own comment in English, a run of words
@@ -92,8 +93,8 @@ The book's own corrections, in `emendas.json`, each naming the page and the bloc
 the items MinerU took for titles), a block checked on the scan and kept as read (`"conferido": true`: the
 hallucination guard and the passes that read Apple Vision again leave it alone; the cleaning on entry and the
 formulas still apply; `"corrido": true` keeps a short block as a paragraph, where a block of under 60 letters would
-otherwise be a centred display line; a title emended with line breaks keeps them, and its letter shrinks until each
-line fits), a contents list line by line, a table,
+otherwise be a centred display line; `"caixa"` gives it another box; a title emended with line breaks keeps them,
+and its letter shrinks until each line fits), a contents list line by line, a table,
 a block to drop, a new block the reader missed, in a box measured on the scan (a printed line of dots takes its
 `passo`), or the caption of an engraving or a table (`"legenda": k`, the piece of the block). In a contents list, an
 empty line is a space and «Pág.» goes small to the right. `italicos.json` and `negritos.json` list the pieces seen in

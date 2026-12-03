@@ -22,8 +22,8 @@ from fac_simile.corridas import corrida_em_blocos, tabela_corrida
 from fac_simile.notas import com_notas, notas_na_tabela
 from fac_simile.plugins import Cadeia
 from fac_simile.sitio import estilo_do_livro, legenda
-from fac_simile.texto import (ESTRAGADA, abreviaturas, descolado, enfase, expoentes, formula, formulas_em_linha, legivel,
-                              limpar_leitura, sem_hifen, tabela, texto)
+from fac_simile.texto import (ESTRAGADA, abreviaturas, cifrao_seccao, descolado, enfase, expoentes, formula,
+                              formulas_em_linha, legivel, limpar_leitura, sem_hifen, tabela, texto)
 
 
 class _Livro:
@@ -67,6 +67,38 @@ class Limpeza(unittest.TestCase):
         m = pagina(t([0, 0, 1, .1], "Cast.*-Branco e 95φ000"))
         limpar_leitura(m, ctx_de("base"))                       # a language that does not say so: left as read
         self.assertEqual(texto(m["pages"][0]["blocks"][0]["content"]), "Cast.*-Branco e 95φ000")
+
+    def test_cifrao_lido_seccao(self):
+        # the cifrão read «§» (Archivo Rural, Jornal de Horticultura Pratica): only glued to digits, three after
+        self.assertEqual(cifrao_seccao("por 2§800, 2§900 e 4:000§000 reis; ....68§600"),
+                         "por 2$800, 2$900 e 4:000$000 reis; ....68$600")
+        for fica in ("art. 20 § 4.º", "L. 1 § 41", "§ unico", "103§3000 (réis)", "27§76740§61351§531", "2§70",
+                     "4.197:411§ 100 reis", "(Continuado de pag. §197)", "10,§3000", "§ 116.º"):
+            self.assertEqual(cifrao_seccao(fica), fica)
+        # a stray comma before the sign, and an amount under a thousand réis in a price column
+        self.assertEqual(cifrao_seccao("72,§000 reis; 1 fogueiro.... §720"), "72$000 reis; 1 fogueiro.... \\$720")
+        self.assertEqual(cifrao_seccao("<td>milho.</td><td>§440 reis</td>", tabela=True), "<td>milho.</td><td>\\$440 reis</td>")
+        self.assertEqual(expoentes("1 fogueiro.... \\$720"), "1 fogueiro.... $720")   # kept, though no digit before
+        self.assertEqual(cifrao_seccao("3§360\n_______\n4§100"), "3\\$360\n_______\n4\\$100")   # LaTeX signs about
+        self.assertEqual(cifrao_seccao("<td>4§450</td><td>x_1</td>", tabela=True), "<td>4$450</td><td>x_1</td>")
+        m = pagina(t([0, 0, 1, .1], "Premio de 60§000 réis, art. 3 § 2.º"),
+                   {"type": "table", "bbox": [0, .1, 1, .2], "content": [{"type": "table_body", "content": "<tr><td>1§300</td></tr>"}]})
+        limpar_leitura(m, ctx_de())
+        b = m["pages"][0]["blocks"]
+        self.assertEqual(texto(b[0]["content"]), "Premio de 60$000 réis, art. 3 § 2.º")
+        self.assertEqual(b[1]["content"][0]["content"], "<tr><td>1$300</td></tr>")
+        # the «§» read as a formula of its own between the digits («3» + «^{§}» + «360 réis»)
+        pecas = [{"type": "text", "content": "cada uma.... 3"}, {"type": "equation_inline", "content": "^{§}"},
+                 {"type": "text", "content": "360 réis e 2"}, {"type": "equation_inline", "content": "^{§}"},
+                 {"type": "text", "content": "36 réis"}]
+        m = pagina({"type": "text", "bbox": [0, 0, 1, .1], "content": pecas})
+        limpar_leitura(m, ctx_de())
+        b = m["pages"][0]["blocks"][0]["content"]
+        self.assertEqual([x["type"] for x in b], ["text", "text", "text", "equation_inline", "text"])
+        self.assertEqual(texto(b[:3]), "cada uma.... 3$360 réis e 2")
+        m = pagina(t([0, 0, 1, .1], "Premio de 60§000 réis"))
+        limpar_leitura(m, ctx_de("base"))                       # a language without the cifrão: left as read
+        self.assertEqual(texto(m["pages"][0]["blocks"][0]["content"]), "Premio de 60§000 réis")
 
     def test_abreviaturas_e_numeros_colados(self):
         u = ["kilog", "kilogr", "met"]
@@ -455,6 +487,14 @@ class EmendasDeForma(unittest.TestCase):
                                          "texto": "No preço da assinatura está já incluido o porte do correio."}])
         self.assertNotIn('class="b linha"', h)
         self.assertIn('class="b corpo"', h)
+
+    def test_a_emenda_muda_a_caixa(self):
+        linha = t([0.257, 0.818, 0.891, 0.846], "Vedadas as juntas por qualquer dos processos")
+        e = {"pagina": 1, "bloco": 0, "corrido": True, "porque": "a caixa na margem", "texto": "Vedadas as juntas por qualquer dos processos"}
+        self.assertIn('left:25.70%', self.gerar_pagina([linha], [e]))
+        h = self.gerar_pagina([linha], [dict(e, caixa=[0.202, 0.818, 0.891, 0.846])])
+        self.assertIn('left:20.20%', h)
+        self.assertNotIn('left:25.70%', h)
 
 
 class Folhas(unittest.TestCase):
