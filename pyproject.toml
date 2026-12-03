@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prelo"
-version = "0.2.1"
+version = "0.2.2"
 description = "Prelo: from scanned book pages to a text facsimile in the period spelling, a searchable PDF and a 3D book, with period, language and collection plugins."
 readme = "README.md"
 license = "MIT"

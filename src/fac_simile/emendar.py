@@ -11,6 +11,9 @@ replaces, and says why. The emendas stay with the book, never in a plugin.
     {"pagina": 5, "bloco": 1, "texto": "…", "tipo": "text", "porque": "…"} the text, and the block's type changed
     {"pagina": 6, "bloco": 2, "conferido": true, "porque": "…"}            checked on the scan: kept as read, and the
                                                                           hallucination guard leaves it alone
+    {"pagina": 2, "bloco": 7, "texto": "…", "corrido": true, "porque": "…"} a paragraph, however short (not a display line)
+
+A title or subtitle emended with line breaks («…\\n…») keeps them, as on paper, and its letter shrinks to fit.
 
 In ``texto``, ``*this*`` is italic and ``**this**`` bold; in a contents list, an empty line is a space."""
 from __future__ import annotations

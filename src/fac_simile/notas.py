@@ -7,6 +7,9 @@ except a reading correction («substituir»), which says so.
 Types: «autor» (the editor's own), «ciencia» (scientific update), «edicao» (editorial, [sic]), «correccao» (reading
 correction), «ligacao» (a link to another book on the shelf).
 
+Kinds («especie», optional): a finer header for the card, from ``interface.especies_de_nota`` («seguranca-e-lei»,
+«ciencia-hoje», «a-nossa-pratica»); a note without one keeps its type's header. An unknown kind stops the build.
+
 The anchor finds the place; ``"marcar"`` (a piece of the anchor) narrows the mark to that piece only: the [sic] of
 «â porta» marks the «â», not the whole phrase."""
 from __future__ import annotations
@@ -24,6 +27,13 @@ def tipos(ctx: Contexto) -> dict[str, str]:
     if autor and "autor" in t:
         t["autor"] = t.get("autor_de", "{autor}").format(autor=autor) if "autor_de" in t else t["autor"]
     return t
+
+
+def cabecalho(nota: dict, ctx: Contexto) -> str:
+    """The header of a note's card: its kind's, if it has one, otherwise its type's."""
+    if nota.get("especie"):
+        return dict(ctx.opcao("interface.especies_de_nota", {}))[nota["especie"]]
+    return tipos(ctx)[nota["tipo"]]
 
 
 def com_notas(t: str, n: int, usadas: set[int], ctx: Contexto) -> str:
@@ -58,7 +68,7 @@ def cartao(k: int, ctx: Contexto) -> str:
                      f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(nm)}</a>'
                      for nm, u in nota.get("fontes", []))
     estado = f' · <span class="estado">{html.escape(nota["estado"])}</span>' if nota.get("estado") else ""
-    return (f'<aside class="nota {nota["tipo"]}" id="nota-{k}"><b>{tipos(ctx)[nota["tipo"]]}</b>'
+    return (f'<aside class="nota {nota["tipo"]}" id="nota-{k}"><b>{cabecalho(nota, ctx)}</b>'
             '<p>' + re.sub(r"\*([^*]+)\*", r"<em>\1</em>", html.escape(nota["texto"])) + '</p>'
             + (f'<p class="fontes">{fontes}</p>' if fontes else "")
             + f'<small>{html.escape(nota.get("assinatura", ""))}, {html.escape(nota.get("data", ""))}{estado}</small></aside>')

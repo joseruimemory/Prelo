@@ -120,6 +120,12 @@ edicao = "Editorial note"
 correccao = "Reading correction"
 ligacao = "In the library"
 
+# the kind of a note («especie» in notas.json): the card's header, instead of the type's
+[interface.especies_de_nota]
+seguranca-e-lei = "Safety and law"
+ciencia-hoje = "Science today"
+a-nossa-pratica = "Our practice"
+
 # the words of the 3D book (visor/index.html), written into livro.json and biblioteca.json as «interface»
 [visor]
 prateleira = "The shelf"

@@ -104,6 +104,12 @@ edicao = "Nota de edição"
 correccao = "Correcção de leitura"
 ligacao = "Na Biblioteca"
 
+# a espécie de uma nota («especie» no notas.json): o cabeçalho do cartão, em vez do do tipo
+[interface.especies_de_nota]
+seguranca-e-lei = "Segurança e lei"
+ciencia-hoje = "Ciência hoje"
+a-nossa-pratica = "A nossa prática"
+
 # as palavras do livro 3D (visor/index.html)
 [visor]
 prateleira = "A prateleira"

@@ -292,6 +292,10 @@ def compor_pagina(p: dict, pg, ctx: Contexto, imagens: Path, mj_dir: Path) -> Pa
             # itself: the other pages' style does not change)
             if "solta" in cls:
                 recuo = ' style="text-align:center;text-align-last:center;hyphens:none;text-indent:0"'
+            # a title emended by hand in several lines breaks where the paper breaks it, and no more: the letter shrinks
+            # until each line fits (the fitting measures the width); only in emendas, the reading stays as it was
+            if cls in ("titulo", "subtitulo") and b.get("emenda") and "\n" in texto(b["content"]).strip():
+                recuo = ' style="white-space:pre"'
             tb = texto(b["content"])
             corrido = sem_hifen(entrada_a_negrito(tb, n, ctx, antes_t) if t == "text" and not b.get("emenda") else tb, ctx)
             if t == "text":

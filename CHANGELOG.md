@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.2 — 2026-12-03
+
+### Added
+
+- A note may have a kind (`"especie"`: «seguranca-e-lei», «ciencia-hoje», «a-nossa-pratica»), which gives its card a
+  finer header from `[interface.especies_de_nota]` («Segurança e lei», «Ciência hoje», «A nossa prática» in `pt`); a
+  note without one keeps its type's header. An unknown kind stops the build.
+- An emenda of a block's text may say `"corrido": true`: the block is a paragraph, however short. A block of under 60
+  letters was set as a centred display line (unless it came from a table that was running text), also a two-line
+  paragraph of 59 letters.
+
+### Fixed
+
+- A title or subtitle emended by hand with line breaks keeps them, as on paper («ALAMBIQUE COM CAPITEL RECTIFICADOR
+  / E DUPLA JUNTA HIDRÁULICA»), and its letter shrinks until each line fits; the breaks were collapsed and the title
+  wrapped into three lines. Only emended titles: the reading's are as before.
+
 ## 0.2.1 — 2026-11-28
 
 ### Fixed

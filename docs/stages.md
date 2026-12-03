@@ -91,7 +91,9 @@ The book's own corrections, in `emendas.json`, each naming the page and the bloc
 (`prelo emendar verificar` checks them): a block's text (with `*italics*`; `"tipo"` changes the block's type, as for
 the items MinerU took for titles), a block checked on the scan and kept as read (`"conferido": true`: the
 hallucination guard and the passes that read Apple Vision again leave it alone; the cleaning on entry and the
-formulas still apply), a contents list line by line, a table,
+formulas still apply; `"corrido": true` keeps a short block as a paragraph, where a block of under 60 letters would
+otherwise be a centred display line; a title emended with line breaks keeps them, and its letter shrinks until each
+line fits), a contents list line by line, a table,
 a block to drop, a new block the reader missed, in a box measured on the scan (a printed line of dots takes its
 `passo`), or the caption of an engraving or a table (`"legenda": k`, the piece of the block). In a contents list, an
 empty line is a space and «Pág.» goes small to the right. `italicos.json` and `negritos.json` list the pieces seen in
@@ -116,7 +118,8 @@ kept in colour on the page's paper (colour plates, found by their hues). Column 
 long, straight lines and drawn where they are. Pages printed sideways are found by the ink and by Tesseract and
 turned. Lines Apple Vision read next to an engraving, outside every block, become captions and go to the review list.
 Notes (`notas.json`) are anchored on a phrase and shown as cards; `"marcar"` narrows the mark to a piece of the
-anchor (the «â» of «â porta», a misprint). A formula MinerU wrote with broken LaTeX (a «^{1}» among the digits of a
+anchor (the «â» of «â porta», a misprint); `"especie"` gives a card a finer header than its type's, from
+`[interface.especies_de_nota]`. A formula MinerU wrote with broken LaTeX (a «^{1}» among the digits of a
 number, a «=» or a «\quad» inside a fraction's term) is not drawn as a fraction: it runs on the line, as read, marked
 for review. Bold and italics close and open again around the page's tags (a note's mark inside an italic phrase). A
 short line is centred, unless it is one of a list aligned on the left; the one short text block under the only

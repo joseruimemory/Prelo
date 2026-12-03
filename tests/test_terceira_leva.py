@@ -382,6 +382,13 @@ class Notas(unittest.TestCase):
         h = notas_na_tabela("<td>deu-se â porta</td>", 1, set(), ctx)
         self.assertEqual(h, '<td>deu-se <mark class="ancora edicao" data-nota="0">â</mark> porta</td>')
 
+    def test_especie_da_nota(self):
+        from fac_simile.notas import cartao
+        ctx = ctx_de(plugin="pt", notas=[{"pagina": 1, "ancora": "x", "tipo": "ciencia", "especie": "seguranca-e-lei", "texto": "t"},
+                                         {"pagina": 1, "ancora": "y", "tipo": "ciencia", "texto": "t"}])
+        self.assertIn("<b>Segurança e lei</b>", cartao(0, ctx))
+        self.assertIn("<b>Nota científica</b>", cartao(1, ctx))
+
 
 class Gerar(unittest.TestCase):
     def test_o_que_o_modelo_inventou_so_se_ve_na_revisao(self):
@@ -410,6 +417,44 @@ class Gerar(unittest.TestCase):
             self.assertIn("To be or not to be", h)                                  # checked: shown, not marked
             al = json.loads((s / "revisao" / "alucinacoes.json").read_text(encoding="utf-8"))
             self.assertEqual([e["tirado"] for e in al["1"]], [True])
+
+
+class EmendasDeForma(unittest.TestCase):
+    """A title emended in lines keeps its breaks; an emenda with «corrido» keeps a short block a paragraph (3 Dec 2026)."""
+    def gerar_pagina(self, blocos, emendas):
+        from fac_simile import livro as _livro
+        from fac_simile.entrada import encadernar
+        from fac_simile.gerar import gerar
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            Image.new("RGB", (600, 840), (240, 232, 214)).save(d / "p1.jpg")
+            encadernar([d / "p1.jpg"], d / "teste.pdf")
+            (d / "leituras" / "mineru-visao").mkdir(parents=True)
+            (d / "leituras" / "mineru-visao" / "middle_json.json").write_text(json.dumps(pagina(*blocos)))
+            (d / "emendas.json").write_text(json.dumps(emendas))
+            _livro.escrever(d, {"id": "teste", "titulo": "Teste", "plugin": "pt-1930", "pdf": "teste.pdf",
+                                "composicao": {"deitadas": False, "filetes": False}})
+            s = gerar(d, d / "sitio", saidas=("fac-simile",))
+            return (s / "fac-simile" / "p001.html").read_text(encoding="utf-8")
+
+    def test_o_titulo_emendado_parte_onde_o_papel_parte(self):
+        titulo = {"type": "paragraph_title", "bbox": [0.27, 0.5, 0.8, 0.55],
+                  "content": [{"type": "text", "content": "ALAMBIQUE COM CAPITEL RECTIFICADOR E DUPLA JUNTA HIDRÁULICA"}]}
+        corpo = t([0.1, 0.6, 0.9, 0.8], "Êste alambique oferece numerosas vantagens sôbre o alambique ordinário, pois permite obter aguardente.")
+        h = self.gerar_pagina([titulo, corpo], [{"pagina": 1, "bloco": 0, "porque": "o título em duas linhas",
+                                                  "texto": "ALAMBIQUE COM CAPITEL RECTIFICADOR\nE DUPLA JUNTA HIDRÁULICA"}])
+        self.assertIn('<span style="white-space:pre">ALAMBIQUE COM CAPITEL RECTIFICADOR\nE DUPLA JUNTA HIDRÁULICA</span>', h)
+        h = self.gerar_pagina([titulo, corpo], [])                     # the reading's title: as before
+        self.assertNotIn("white-space:pre\"", h)
+
+    def test_corrido_e_paragrafo_por_curto_que_seja(self):
+        curto = t([0.1, 0.7, 0.9, 0.76], "No preço da assinatura está já incluido o porte do correio.")
+        h = self.gerar_pagina([curto], [])
+        self.assertIn('class="b linha"', h)                             # under 60 letters: a display line
+        h = self.gerar_pagina([curto], [{"pagina": 1, "bloco": 0, "corrido": True, "porque": "um parágrafo",
+                                         "texto": "No preço da assinatura está já incluido o porte do correio."}])
+        self.assertNotIn('class="b linha"', h)
+        self.assertIn('class="b corpo"', h)
 
 
 class Folhas(unittest.TestCase):
