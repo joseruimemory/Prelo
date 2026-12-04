@@ -42,8 +42,9 @@ def legenda(p: Pagina, ctx: Contexto) -> str:
     are said under it once («reason: «x» por «y», «z» por «w»», by the language plugin's ``[emendas] troca``, a
     regular expression, and ``separador``, the word between the two sides), and what was changed is said as text,
     without the table tags of the cells; a closing remark the reasons of a book share (``[emendas] coda``, a regular
-    expression the book's manifest may give) is said once, at the end, unless a reason already says it; LaTeX quoted
-    in a reason is said as it reads (``texto.legivel``)."""
+    expression the book's manifest may give) is said once, at the end, unless a reason already says it (when only
+    some reasons carry it, the pieces keep their order and the remark follows the last piece whose reasons all carry
+    it); LaTeX quoted in a reason is said as it reads (``texto.legivel``)."""
     ui = ctx.texto_ui
     coda = ctx.opcao("emendas.coda", "")
     troca = ctx.opcao("emendas.troca", "")
@@ -56,6 +57,18 @@ def legenda(p: Pagina, ctx: Contexto) -> str:
             for c_ in re.findall(coda, x):
                 if c_.strip() not in codas:
                     codas.append(c_.strip())
+    # the remarks of each piece: one at the end of a reason holds for all its pieces, one in the middle only for its own
+    # piece; a piece that several reasons bring keeps the remarks of each of them
+    de: dict[str, list[list[str]]] = {}
+    for x in emendas:
+        m_ = re.search(r"(?:" + coda + r")+\s*$", x) if coda else None
+        fim = [c_.strip() for c_ in re.findall(coda, m_.group())] if m_ else []
+        for q in re.split(r";\s+(?=[a-zà-ÿ«(])", x[:m_.start()] if m_ else x):
+            cs = fim + ([c_.strip() for c_ in re.findall(coda, q) if c_.strip() not in fim] if coda else [])
+            q = (re.sub(coda, "", q) if coda else q).strip()
+            if q:
+                de.setdefault(q, []).append(cs)
+    if coda:
         emendas = [re.sub(coda, "", x) for x in emendas]
     em: list[str] = []
     for x in emendas:
@@ -74,17 +87,31 @@ def legenda(p: Pagina, ctx: Contexto) -> str:
         return re.sub(r"«\s+", "«", re.sub(r"\s+»(?=,|;|$" + (r"| " + re.escape(sep) if sep else "") + ")", "»", q))
 
     juntos: dict[str, list[str]] = {}
+    ocorr: dict[str, list[list[str]]] = {}
     for x in em:
+        oc = de.get(x, [[]])
         x = sem_tags(x)
         m_ = re.match(r"(.*?\S):\s+(" + troca + r")$", x, re.S) if troca else None
         k_, v_ = (m_.group(1), m_.group(2)) if m_ else (x, None)
         juntos.setdefault(k_, [])
+        ocorr.setdefault(k_, []).extend(oc)
         if v_ and v_ not in juntos[k_]:
             juntos[k_].append(v_)
     em = [legivel(k_ + (": " + ", ".join(v_) if v_ else ""), ordinais) for k_, v_ in juntos.items()]
     codas = [c_ for c_ in codas if c_.strip("() ").split(" (")[0] not in " ".join(em)]
-    if em and codas:
-        em[-1] = em[-1] + " " + " ".join(codas)
+    oc = [ocorr[k_] for k_ in juntos]
+    if len({tuple(c_) for o in oc for c_ in o}) <= 1:
+        if em and codas:
+            em[-1] = em[-1] + " " + " ".join(codas)
+    elif em:
+        # not every reason carries the same remarks: the pieces keep the page's order, and each remark is said once,
+        # after the last piece all of whose reasons carry it (or, if none, the last piece one of whose reasons does)
+        pos: dict[str, int] = {}
+        for c_ in codas:
+            todas = [i for i in range(len(em)) if all(c_ in o for o in oc[i])]
+            alguma = [i for i in range(len(em)) if any(c_ in o for o in oc[i])]
+            pos[c_] = (todas or alguma or [len(em) - 1])[-1]
+        em = [x + "".join(" " + c_ for c_ in codas if pos[c_] == i) for i, x in enumerate(em)]
     return ((ui("emenda_a_mao") + html.escape("; ".join(em))) if em else "") + \
            ((f' <span class="por-rever">· <b>{html.escape(ui("revisao.por_rever"))}</b> ' + html.escape("; ".join(rv)) + "</span>") if rv else "")
 

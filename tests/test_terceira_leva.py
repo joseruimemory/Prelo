@@ -400,6 +400,27 @@ class Composicao(unittest.TestCase):
         h = legenda(p, ctx)
         self.assertEqual(h, ' · Emenda à mão: a leitura conferida: «x» por «y», «z» por «w» <span class="por-rever">· <b>Por rever:</b> uma dúvida</span>')
 
+    def test_coda_so_dos_porques_que_a_tem(self):
+        # (4 Dez 2026) a coda de uma emenda não se cola ao fim de outra que não a tem; se todas a têm, diz-se uma vez, no fim
+        from fac_simile.compor import Pagina
+        ctx = ctx_de()
+        ctx.livro.dados = {"emendas": {"coda": r"\s*\(depois de um verificador[^()]*(?:\([^()]*\))?\)"}}
+        c = " (depois de um verificador (27 Nov 2026))"
+        p = Pagina(1, 1.0, "", [], [], 0, [], ["impresso a negrito" + c, "a contracapa: «Lavrador»", "impresso a negrito" + c])
+        self.assertEqual(legenda(p, ctx), " · Emenda à mão: impresso a negrito (depois de um verificador (27 Nov 2026)); a contracapa: «Lavrador»")
+        p = Pagina(1, 1.0, "", [], [], 0, [], ["impresso a negrito" + c, "a contracapa: «Lavrador»" + c])
+        self.assertEqual(legenda(p, ctx), " · Emenda à mão: impresso a negrito; a contracapa: «Lavrador» (depois de um verificador (27 Nov 2026))")
+        # the changes under the same reason stay together, under the reason, with the remarks of any of them
+        p = Pagina(1, 1.0, "", [], [], 0, [], ["a leitura conferida: «x» por «y»" + c, "a leitura conferida: «z» por «w»", "impresso a negrito"])
+        self.assertEqual(legenda(p, ctx), " · Emenda à mão: a leitura conferida: «x» por «y», «z» por «w» (depois de um verificador (27 Nov 2026)); impresso a negrito")
+        # a piece that reasons with and without the remark share keeps its place, and the remark goes after the last piece
+        # all of whose reasons carry it (Cartilha n.os 87-88, p. 50)
+        p = Pagina(1, 1.0, "", [], [], 0, [], ["a grafia de 1938; conferido na digitalização", "a leitura conferida: «p» por «q»; conferido na digitalização" + c])
+        self.assertEqual(legenda(p, ctx), " · Emenda à mão: a grafia de 1938; conferido na digitalização; a leitura conferida: «p» por «q» (depois de um verificador (27 Nov 2026))")
+        # a remark in the middle of a reason holds only for its own piece
+        p = Pagina(1, 1.0, "", [], [], 0, [], ["impresso a negrito" + c + "; os outros títulos sem negrito", "a capa"])
+        self.assertEqual(legenda(p, ctx), " · Emenda à mão: impresso a negrito (depois de um verificador (27 Nov 2026)); os outros títulos sem negrito; a capa")
+
     def test_estilo_do_livro(self):
         css = estilo_do_livro(ctx_de(estilo={"pontos_indice": True, "titulos_redondos": True}))
         self.assertIn("background-size: 1.15em .3em", css)

@@ -72,7 +72,9 @@ the dots' step in em, measured on the paper: `1.15`); `{"titulos_redondos": true
 bold; `{"negrito_entradas": [first, last]}` sets the entries of a dictionary in bold on those pages.
 
 A closing remark that a book's emendas share, said in many of their reasons («(checked against the scan)»), is said
-once, at the end of the caption under the text page, when the manifest gives its shape as a regular expression:
+once, at the end of the caption under the text page, when the manifest gives its shape as a regular expression (if
+only some of the page's reasons carry it, the reasons keep their order and the remark is said once, after the last
+piece all of whose reasons carry it; a remark in the middle of a reason holds only for its own piece):
 
 ```toml
 [emendas]

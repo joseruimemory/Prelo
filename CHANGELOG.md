@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.4 — 2026-12-04
+
+### Fixed
+
+- The caption of a text page said a closing remark of the emendas (`[emendas] coda`) once, at the very end, even when
+  only some of the page's reasons carried it: a remark of an older emenda was glued to a newer one that did not have
+  it. The pieces now keep the page's order and each remark is said once, after the last piece all of whose reasons
+  carry it (a piece that reasons with and without it share stays where it was); a remark in the middle of a reason
+  holds only for its own piece. A page whose reasons all carry the same remarks is unchanged.
+
 ## 0.2.3 — 2026-12-03
 
 ### Added
